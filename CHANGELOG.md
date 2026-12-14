@@ -61,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `gauge` now rejects equal `--min` and `--max` bounds with a clear error and
+  a non-zero exit instead of rendering `stroke-dasharray="NaN ..."` and
+  exiting 0. A collapsed range divided by zero, so the SVG was invalid while
+  automation saw success.
 - `renderManifest` (and therefore `svgforge render` and `svgforge preview`)
   now rejects two cards that resolve to the same output path instead of
   silently overwriting the first file. The error names the path and both

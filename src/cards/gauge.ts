@@ -24,6 +24,12 @@ export function gauge(options: GaugeOptions): string {
   if (!Number.isFinite(low) || !Number.isFinite(high)) {
     throw new Error("gauge --min and --hi must be numbers");
   }
+  // Equal bounds make the range zero-wide: the fraction is 0 / 0 (NaN) and the
+  // SVG ships stroke-dasharray="NaN ..." while the CLI still exits 0. Reject it
+  // so callers that derive the bounds from data cannot silently emit invalid SVG.
+  if (high === low) {
+    throw new Error(`gauge --min and --max must differ (both are ${low})`);
+  }
   const raw = typeof options.value === "number" ? options.value : Number(String(options.value).trim().replace(/%$/, ""));
   if (!Number.isFinite(raw)) {
     throw new Error(`gauge value must be a number, got: ${options.value}`);
