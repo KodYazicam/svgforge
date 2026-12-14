@@ -768,6 +768,8 @@ describe("manifest + cli", () => {
     expect(counter({ title: "downloads", value: 1337, suffix: "/mo" })).toContain("1337/mo");
     expect(sparkline({ values: [1, 4, 2, 8], unit: "k" })).toContain("8k");
     expect(gauge({ value: 64, unit: "%" })).toContain("64%");
+    expect(() => gauge({ value: 10, min: 10, max: 10 })).toThrow(/must differ/);
+    expect(() => gauge({ value: 10, min: 100 })).toThrow(/must differ/);
     expect(radar({ items: [{ label: "A", value: 90 }, { label: "B", value: 40 }, { label: "C", value: 70 }] })).toContain("A");
     expect(columns({ items: [{ label: "Mon", value: 3 }, { label: "Tue", value: 9 }] })).toContain("Mon");
     expect(rating({ value: 4.5, count: 5 })).toContain("4.5/5");
@@ -1384,6 +1386,8 @@ describe("cli coverage", () => {
         ["counter without value", ["counter"]],
         ["sparkline with one value", ["sparkline", "--values", "1"]],
         ["gauge without value", ["gauge"]],
+        ["gauge with equal bounds", ["gauge", "--value", "10", "--min", "10", "--hi", "10"]],
+        ["gauge with a defaulted equal bound", ["gauge", "--value", "10", "--min", "100"]],
         ["radar with two axes", ["radar", "--item", "A=1", "--item", "B=2"]],
         ["columns without items", ["columns"]],
         ["rating without value", ["rating"]],
