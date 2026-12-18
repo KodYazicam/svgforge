@@ -463,6 +463,18 @@ describe("manifest + cli", () => {
     expect(run(["types"])).toBe(0);
   });
 
+  it("finds the render manifest after flags", () => {
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-order-"));
+    const manifest = join(dir, "m.json");
+    writeFileSync(
+      manifest,
+      JSON.stringify({ vars: { tool: "ctxpack" }, cards: [{ type: "banner", title: "{{tool}}", out: "b.svg" }] }),
+    );
+    const out = join(dir, "out");
+    expect(run(["render", "-o", out, manifest, "--set", "tool=svgforge"])).toBe(0);
+    expect(readFileSync(join(out, "b.svg"), "utf8")).toContain("svgforge");
+  });
+
   it("substitutes manifest vars and --set overrides", () => {
     const out = renderManifest({
       vars: { tool: "ctxpack", n: 12 },

@@ -160,6 +160,42 @@ function has(args: string[], name: string): boolean {
   return args.includes(name);
 }
 
+/** Flags that consume the next argument as their value. */
+const VALUE_FLAGS = new Set([
+  "-o",
+  "--out",
+  "--set",
+  "--theme",
+  "--width",
+  "--height",
+  "--radius",
+  "--font",
+  "--border-width",
+  "--opacity",
+  "--scale",
+  "--bg",
+  "--bg2",
+  "--fg",
+  "--muted",
+  "--accent",
+  "--accent2",
+  "--line-color",
+]);
+
+/** First positional argument, skipping flags and their values; `-` counts. */
+function firstPositional(args: string[]): string | undefined {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === undefined) continue;
+    if (VALUE_FLAGS.has(arg)) {
+      i += 1;
+      continue;
+    }
+    if (arg === "-" || !arg.startsWith("-")) return arg;
+  }
+  return undefined;
+}
+
 interface Common {
   theme?: string;
   out?: string;
@@ -909,7 +945,7 @@ export function run(argv: string[], options: RunOptions = {}): number {
       return emit(cover({ ...base(common), title, subtitle: take(argv, "--subtitle"), kicker: take(argv, "--kicker") }), common.out, common.scale);
     }
     if (cmd === "render") {
-      const file = argv[1];
+      const file = firstPositional(argv.slice(1));
       if (!file) {
         console.error("render requires a manifest json");
         return 1;
