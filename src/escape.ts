@@ -30,6 +30,17 @@ export function round1(value: number): number {
   return Number.isFinite(scaled) ? Math.round(scaled) / 10 : value;
 }
 
+/** Min/max in one pass: spreading a large array into Math.min/max overflows the stack. */
+export function extent(values: readonly number[]): { min: number; max: number } {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const value of values) {
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  return { min, max };
+}
+
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -475,7 +486,8 @@ export function scaleSvg(svg: string, factor: number): string {
   return svg.replace(
     /(<svg xmlns="[^"]+" width=")(\d+)(" height=")(\d+)(")/,
     (_whole, head: string, w: string, mid: string, h: string, tail: string) =>
-      `${head}${Math.round(Number(w) * factor)}${mid}${Math.round(Number(h) * factor)}${tail}`,
+      // A tiny factor can round a 1px dimension to 0, which disables rendering.
+      `${head}${Math.max(1, Math.round(Number(w) * factor))}${mid}${Math.max(1, Math.round(Number(h) * factor))}${tail}`,
   );
 }
 

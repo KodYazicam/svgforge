@@ -25,10 +25,14 @@ export function donut(options: DonutOptions): string {
     }
     return { ...item, value };
   });
-  const total = items.reduce((sum, item) => sum + (Number.isFinite(item.value) ? item.value : 0), 0);
-  if (items.length === 0 || total <= 0) {
+  // Normalize by the largest value before summing: the plain sum overflows to
+  // Infinity for large finite values, and every fraction would collapse to 0.
+  const largest = items.reduce((max, item) => Math.max(max, item.value), 0);
+  if (items.length === 0 || largest === 0) {
     throw new Error("donut needs at least one item with a positive value (--item Label=Value)");
   }
+  const total = items.reduce((sum, item) => sum + item.value / largest, 0);
+  const fractionOf = (value: number): number => value / largest / total;
   const palette = [theme.accent, theme.accent2, theme.text, theme.muted, theme.line];
   const cx = 86;
   const cy = 118;
@@ -40,7 +44,7 @@ export function donut(options: DonutOptions): string {
   const legendRows = items
     .map((item, i) => {
       const y = 86 + i * 30;
-      const pct = Math.round((item.value / total) * 100);
+      const pct = Math.round(fractionOf(item.value) * 100);
       const value = `${item.value}${options.unit ?? ""}`;
       return `
   <rect x="${legendX}" y="${y - 10}" width="10" height="10" rx="2" fill="${palette[i % palette.length]}"/>
@@ -51,7 +55,7 @@ export function donut(options: DonutOptions): string {
   let offset = 0;
   const segments = items
     .map((item, i) => {
-      const fraction = item.value / total;
+      const fraction = fractionOf(item.value);
       const dash = Math.max(0, circumference * fraction - 2);
       const segment = `  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(2)} ${circumference.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"/>`;
       offset += circumference * fraction;
