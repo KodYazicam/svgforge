@@ -170,6 +170,20 @@ describe("cards", () => {
     const shown = skills({ items: [{ name: "TS", level: 90 }], showValue: true });
     expect(shown).toContain("90%");
   });
+
+  it("keeps non-finite card numbers out of the SVG", () => {
+    const skillSvg = skills({ items: [{ name: "Bad", level: Number.NaN }], showValue: true });
+    expect(skillSvg).not.toContain("NaN");
+    expect(skillSvg).toContain('width="0"');
+    expect(skillSvg).toContain("0%");
+
+    const ratingSvg = rating({ value: 4, count: Number.NaN });
+    expect(ratingSvg).not.toContain("NaN");
+    expect(ratingSvg).toContain("4/5");
+
+    const items = [{ label: "A", value: 90 }, { label: "B", value: 40 }, { label: "C", value: 70 }];
+    expect(radar({ items, levels: Number.NaN })).toBe(radar({ items }));
+  });
 });
 
 function themeAccent2(): string {

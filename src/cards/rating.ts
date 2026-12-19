@@ -24,7 +24,8 @@ export function rating(options: RatingOptions): string {
   if (!Number.isFinite(raw)) {
     throw new Error(`rating value must be a number (0–5), got: ${options.value}`);
   }
-  const count = Math.max(1, Math.min(10, options.count ?? 5));
+  const rawCount = Number(options.count ?? 5);
+  const count = Number.isFinite(rawCount) ? Math.max(1, Math.min(10, rawCount)) : 5;
   const value = Math.max(0, Math.min(count, raw));
   const full = Math.floor(value + 1e-9);
   const fraction = value - full;
