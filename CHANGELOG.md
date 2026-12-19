@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.7] - 2026-12-19
+
+### Fixed
+
+- `figure` clamps the image and clip-path height to 1px, so a captioned
+  card shorter than 76px no longer emits a negative `height` (an error for
+  `<image>`/`<rect>` that hid the image entirely).
+- `rating` and `radar` truncate a fractional `--count`/`--levels` before
+  using it, so the drawn stars/rings match the printed value instead of
+  `Array.from` silently dropping the fraction.
+- `contributions` honors `--width` like every other card instead of always
+  using the content-derived width.
+
 ## [2.6.6] - 2026-12-19
 
 ### Fixed
