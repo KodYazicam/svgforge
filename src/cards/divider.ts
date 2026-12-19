@@ -24,10 +24,13 @@ export function divider(options: DividerOptions): string {
   <text x="${width / 2}" y="${y + 4}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12" letter-spacing="1.5">${label}</text>
 `;
   } else {
+    // A card narrower than the accent bar would give the side bars a negative width.
+    const accent = Math.min(80, width);
+    const side = Math.max(0, (width - accent) / 2);
     inner = `
-  <rect x="0" y="${y - 1}" width="${width / 2 - 40}" height="2" fill="${theme.line}"/>
-  <rect x="${width / 2 - 40}" y="${y - 1}" width="80" height="2" fill="${theme.accent}"/>
-  <rect x="${width / 2 + 40}" y="${y - 1}" width="${width / 2 - 40}" height="2" fill="${theme.line}"/>
+  <rect x="0" y="${y - 1}" width="${side}" height="2" fill="${theme.line}"/>
+  <rect x="${side}" y="${y - 1}" width="${accent}" height="2" fill="${theme.accent}"/>
+  <rect x="${side + accent}" y="${y - 1}" width="${side}" height="2" fill="${theme.line}"/>
 `;
   }
   return wrap(options.label ?? "divider", inner, width, height, options);
