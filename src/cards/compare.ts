@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface CompareOptions extends BaseCardOptions {
   title?: string;
@@ -10,8 +10,7 @@ export interface CompareOptions extends BaseCardOptions {
 /** Coerce a manifest value to text; objects get a clean error instead of a raw TypeError. */
 function text(value: unknown, fallback = ""): string {
   if (value === undefined || value === null) return fallback;
-  if (typeof value === "object") throw new Error(`compare text must be text, got: ${JSON.stringify(value)}`);
-  return String(value);
+  return textValue(value, "compare text");
 }
 
 export function compare(options: CompareOptions): string {

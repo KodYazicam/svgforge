@@ -7,6 +7,23 @@ export function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
+/**
+ * Text for an SVG label or unit. Manifests are plain JSON, so an object can
+ * arrive where text belongs; coercing it with String() would silently render
+ * "[object Object]". Scalars are coerced, null/undefined are empty, everything
+ * else is rejected with the field name.
+ */
+export function textValue(value: unknown, what: string): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "object" || typeof value === "function" || typeof value === "symbol") {
+    throw new TypeError(`${what} must be text, got: ${String(value)}`);
+  }
+  if (typeof value === "number" && !Number.isFinite(value)) {
+    throw new TypeError(`${what} must be a finite number, got: ${String(value)}`);
+  }
+  return String(value);
+}
+
 export function svgId(seed: string, suffix = "g"): string {
   const safe = seed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "card";
   let hash = 0;

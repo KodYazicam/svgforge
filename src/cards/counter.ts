@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface CounterOptions extends BaseCardOptions {
   title?: string;
@@ -18,7 +18,7 @@ export function counter(options: CounterOptions): string {
   if (typeof options.value === "number" && !Number.isFinite(options.value)) {
     throw new Error(`counter value must be a finite number, got: ${String(options.value)}`);
   }
-  const text = `${options.prefix ?? ""}${options.value}${options.suffix ?? ""}`;
+  const text = `${textValue(options.prefix, "counter prefix")}${textValue(options.value, "counter value")}${textValue(options.suffix, "counter suffix")}`;
   const fontSize = text.length > 14 ? 34 : text.length > 9 ? 42 : 54;
   const height = options.height ?? 132;
   const inner = `

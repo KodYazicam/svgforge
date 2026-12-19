@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, round1, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, round1, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface GaugeOptions extends BaseCardOptions {
   title?: string;
@@ -56,7 +56,7 @@ export function gauge(options: GaugeOptions): string {
   const end = polar(cx, cy, r, 0);
   const arcLen = Math.PI * r;
   const valueLen = arcLen * fraction;
-  const unit = options.unit ?? "";
+  const unit = textValue(options.unit, "gauge unit");
   const valueText = `${round1(raw)}${unit}`;
   const fontSize = valueText.length > 7 ? 30 : 38;
   const inner = `

@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.7] - 2026-12-19
+
+### Fixed
+
+- Text fields (`counter` value/prefix/suffix, `sparkline` and `gauge` unit,
+  `stats`/`project`/`profile` item values, `timeline` dates and labels) reject
+  objects and non-finite numbers with the field name instead of rendering
+  `[object Object]`/`NaN`.
+- `sparkline --smooth` keeps the path midpoint finite on huge card widths, so
+  no `Infinity` coordinate is emitted.
+
 ## [2.7.6] - 2026-12-19
 
 ### Fixed
