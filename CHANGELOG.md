@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.4] - 2026-12-19
+
+### Fixed
+
+- `chart` and `columns` bars no longer overflow to `Infinity` for extreme
+  finite values; `sparkline` centers equal or overflowing ranges instead of
+  emitting a `NaN` path, and `sparkline`/`gauge` labels no longer print
+  `Infinity`.
+- `wave` bounds its path sampling, so a very large width no longer exhausts
+  memory.
+- `steps` coerces non-string items and rejects objects with a clear error
+  instead of a raw `TypeError`.
+
 ## [2.6.3] - 2026-12-19
 
 ### Fixed
