@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.4] - 2026-12-19
+
+### Fixed
+
+- `counter` rejects a non-finite numeric `value` instead of silently rendering
+  `NaN`/`Infinity` into the SVG. String values (e.g. `"1.2k"`) stay allowed.
+
 ## [2.7.3] - 2026-12-19
 
 ### Fixed
