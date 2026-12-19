@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.2] - 2026-12-19
+
+### Fixed
+
+- `scaleSvg` scales fractional intrinsic widths/heights too, so `--scale` no
+  longer silently does nothing for a manifest size like `100.5`.
+- `terminal`, `code` and `pills` reject non-text array entries with a clean
+  error and coerce numbers, like `steps`.
+- `divider`, `progress`, `skills` and `figure` clamp derived widths, so tiny
+  cards and long labels no longer emit negative `width` attributes.
+
 ## [2.7.1] - 2026-12-19
 
 ### Fixed
