@@ -61,7 +61,7 @@ export function project(options: ProjectOptions): string {
       .join("\n");
     end = tagsTop + 24 + 8;
   }
-  const height = end + 20;
+  const height = options.height ?? end + 20;
   const host = options.host
     ? `\n  <text x="28" y="${hostY}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(options.host)}</text>`
     : "";

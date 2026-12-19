@@ -17,7 +17,7 @@ export function steps(options: StepsOptions): string {
   if (items.length === 0) throw new Error("steps needs --item text (repeat)");
   const gid = svgId(options.title ?? "steps", "steps");
   const row = 52;
-  const height = 64 + items.length * row;
+  const height = options.height ?? 64 + items.length * row;
   const body = items
     .map((item, i) => {
       const y = 78 + i * row;

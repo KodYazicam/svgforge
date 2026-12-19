@@ -24,7 +24,7 @@ export function columns(options: ColumnsOptions): string {
   if (items.length === 0) {
     throw new Error("columns needs at least one item (--item Label=Value)");
   }
-  const height = 260;
+  const height = options.height ?? 260;
   const plotTop = 64;
   const baseline = height - 48;
   const plotH = baseline - plotTop;

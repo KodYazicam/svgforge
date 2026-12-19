@@ -24,7 +24,7 @@ export function links(options: LinksOptions): string {
   if (items.length === 0) {
     throw new Error("links needs at least one item (--item Text=URL)");
   }
-  const height = 36;
+  const height = options.height ?? 36;
   const gap = 14;
   const pillWidth = (text: string): number => Math.max(56, Math.ceil(text.length * 8.4) + 36);
   const autoWidth = items.reduce((sum, item) => sum + pillWidth(item.text), 0) + gap * (items.length - 1);

@@ -16,7 +16,7 @@ export function profile(options: ProfileOptions): string {
   const sans = fontStack(options.font, "sans");
   const gid = svgId(options.name, "profile");
   const stats = options.items ?? [];
-  const height = 168 + (stats.length ? 56 : 0);
+  const height = options.height ?? 168 + (stats.length ? 56 : 0);
   const statCols = stats
     .map((item, i) => {
       const x = 28 + i * ((width - 56) / Math.max(stats.length, 1));

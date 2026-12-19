@@ -13,7 +13,7 @@ export function social(options: SocialOptions): string {
   const items = options.items.filter((item) => item.name && item.handle);
   if (items.length === 0) throw new Error("social needs --item Name=handle");
   const gid = svgId(items.map((item) => item.name).join(""), "social");
-  const height = 36 + items.length * 44;
+  const height = options.height ?? 36 + items.length * 44;
   const rows = items
     .map((item, i) => {
       const y = 48 + i * 44;

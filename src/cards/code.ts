@@ -77,7 +77,7 @@ export function code(options: CodeOptions): string {
   const sans = fontStack(options.font, "sans");
   const lines = options.lines.length > 0 ? options.lines : [" "];
   const lineHeight = 20;
-  const height = 72 + lines.length * lineHeight;
+  const height = options.height ?? 72 + lines.length * lineHeight;
   const showNumbers = options.lineNumbers === true;
   const textX = showNumbers ? 64 : 24;
   const body = lines

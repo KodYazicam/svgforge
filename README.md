@@ -254,7 +254,7 @@ Every card accepts these. Defaults reproduce the theme exactly — pass nothing 
 | Flag | Effect |
 | --- | --- |
 | `--bg`, `--bg2`, `--fg`, `--muted`, `--accent`, `--accent2`, `--line-color <#rrggbb>` | Override one theme color at a time |
-| `--width <px>`, `--height <px>` | Card size |
+| `--width <px>`, `--height <px>` | Card size; cards size to their content unless you pass `--height` |
 | `--radius <px>` | Corner radius |
 | `--font <family>` | Replace the font stack everywhere on the card |
 | `--flat` | Solid background instead of a gradient (`banner`, `wave`) |

@@ -853,7 +853,7 @@ svgforge banner --theme rose-pine --title rose-pine --subtitle "svgforge theme" 
 | Flag | Effect |
 | --- | --- |
 | `--theme <name>` | One of the [themes](#themes) below (default `midnight`) |
-| `--width <px>` `--height <px>` | Card size |
+| `--width <px>` `--height <px>` | Card size; cards size to their content unless you pass `--height` |
 | `--radius <px>` | Corner radius |
 | `--bg --bg2 --fg --muted --accent --accent2 --line-color <#rrggbb>` | Override one theme color at a time |
 | `--font <family>` | Replace the font stack everywhere on the card |

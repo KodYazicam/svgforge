@@ -23,7 +23,7 @@ export function progress(options: ProgressOptions): string {
   const barWidth = width - 56;
   // Divide first: barWidth * pct overflows to Infinity for huge widths.
   const filled = Math.round(barWidth * (pct / 100));
-  const height = 118 + (options.caption ? 22 : 0);
+  const height = options.height ?? 118 + (options.caption ? 22 : 0);
   const barY = 84;
   const valueText =
     options.showValue === false

@@ -47,7 +47,7 @@ export function gauge(options: GaugeOptions): string {
     throw new Error(`gauge value must be a number, got: ${options.value}`);
   }
   const fraction = fractionOf(raw, low, high);
-  const height = 220;
+  const height = options.height ?? 220;
   const cx = width / 2;
   const cy = 160;
   const r = 104;
