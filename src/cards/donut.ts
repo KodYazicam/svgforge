@@ -18,7 +18,13 @@ export function donut(options: DonutOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = options.items;
+  const items = options.items.map((item) => {
+    const value = Number(item.value);
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error(`donut item "${item.label}" needs a finite non-negative value, got: ${String(item.value)}`);
+    }
+    return { ...item, value };
+  });
   const total = items.reduce((sum, item) => sum + (Number.isFinite(item.value) ? item.value : 0), 0);
   if (items.length === 0 || total <= 0) {
     throw new Error("donut needs at least one item with a positive value (--item Label=Value)");

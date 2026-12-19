@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
 import { banner } from "../src/cards/banner.js";
 import { stats } from "../src/cards/stats.js";
@@ -176,6 +176,17 @@ function themeAccent2(): string {
   return resolveTheme("midnight").accent2;
 }
 
+describe("donut", () => {
+  it("rejects non-finite donut values instead of emitting NaN", () => {
+    expect(() => donut({ items: [{ label: "A", value: Number.NaN }] })).toThrow(/finite non-negative/);
+    expect(() => donut({ items: [{ label: "B", value: Number.POSITIVE_INFINITY }] })).toThrow(/finite non-negative/);
+    expect(() => donut({ items: [{ label: "C", value: -1 }] })).toThrow(/finite non-negative/);
+    const svg = donut({ items: [{ label: "A", value: "10" as unknown as number }, { label: "B", value: 10 }] });
+    expect(svg).not.toContain("NaN");
+    expect(svg).toContain("50%");
+  });
+});
+
 describe("documentation coverage", () => {
   it("has a section, a manifest entry, and a rendered example for every card type", () => {
     const root = process.cwd();
@@ -272,6 +283,13 @@ describe("themes and overrides", () => {
     expect(resolveTheme("material").accent).toBe("#82aaff");
     expect(Object.keys(THEMES)).toHaveLength(22);
     expect(resolveTheme("nope").name).toBe("midnight");
+  });
+
+  it("ignores inherited Object.prototype members as themes or vars", () => {
+    expect(resolveTheme("constructor")).toBe(THEMES.midnight);
+    expect(resolveTheme("__proto__")).toBe(THEMES.midnight);
+    expect(substituteVars("{{constructor}} {{toString}}", { x: 1 })).toBe("{{constructor}} {{toString}}");
+    expect(substituteVars("{{x}}", { x: "ok" })).toBe("ok");
   });
 
   it("computes WCAG relative luminance and contrast", () => {
@@ -1118,6 +1136,28 @@ describe("preview server", () => {
         expect(post.headers.get("allow")).toBe("GET, HEAD");
       },
     );
+  });
+
+  it("answers 400 for a malformed request target instead of crashing", async () => {
+    await withPreview({ cards: [{ type: "banner", title: "x" }] }, async (base) => {
+      const port = Number(new URL(base).port);
+      const reply = await new Promise<string>((resolve, reject) => {
+        const socket = connect(port, "127.0.0.1", () => {
+          socket.write("GET http://[ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+        });
+        let data = "";
+        socket.on("data", (chunk) => {
+          data += chunk;
+        });
+        socket.on("end", () => resolve(data));
+        socket.on("close", () => resolve(data));
+        socket.on("error", reject);
+      });
+      expect(reply).toContain("400 Bad Request");
+      expect(reply).toContain("bad request");
+      // The server keeps serving after the malformed request.
+      expect((await fetch(`${base}/`)).status).toBe(200);
+    });
   });
 
   it("serves warm preview requests without re-rendering", async () => {
