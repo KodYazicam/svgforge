@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.1] - 2026-12-19
+
+### Fixed
+
+- `contributions` and `timeline` honor `--radius` and `--font` instead of
+  hardcoding 16px corners and system font stacks.
+- `badge` honors `--width`: the label and value segments scale
+  proportionally, keeping each text centered in its half.
+
 ## [2.7.0] - 2026-12-19
 
 ### Added
