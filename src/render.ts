@@ -157,75 +157,84 @@ export function substituteVars<T>(value: T, vars: Record<string, string | number
 export function renderCard(card: Card, fallbackTheme?: string): string {
   const safe = sanitizeCardNumbers(card);
   const theme = safe.theme ?? fallbackTheme;
-  switch (safe.type) {
-    case "banner":
-      return banner({ ...safe, theme });
-    case "stats":
-      return stats({ ...safe, theme });
-    case "skills":
-      return skills({ ...safe, theme });
-    case "terminal":
-      return terminal({ ...safe, theme });
-    case "badge":
-      return badge({ ...safe, theme });
-    case "divider":
-      return divider({ ...safe, theme });
-    case "progress":
-      return progress({ ...safe, theme });
-    case "donut":
-      return donut({ ...safe, theme });
-    case "chart":
-      return chart({ ...safe, theme });
-    case "links":
-      return links({ ...safe, theme });
-    case "quote":
-      return quote({ ...safe, theme });
-    case "code":
-      return code({ ...safe, theme });
-    case "project":
-      return project({ ...safe, theme });
-    case "wave":
-      return wave({ ...safe, theme });
-    case "timeline":
-      return timeline({ ...safe, theme });
-    case "contributions":
-      return contributions({ ...safe, theme });
-    case "counter":
-      return counter({ ...safe, theme });
-    case "sparkline":
-      return sparkline({ ...safe, theme });
-    case "gauge":
-      return gauge({ ...safe, theme });
-    case "radar":
-      return radar({ ...safe, theme });
-    case "columns":
-      return columns({ ...safe, theme });
-    case "rating":
-      return rating({ ...safe, theme });
-    case "figure":
-      return figure({ ...safe, theme });
-    case "mark":
-      return mark({ ...safe, theme });
-    case "profile":
-      return profile({ ...safe, theme });
-    case "steps":
-      return steps({ ...safe, theme });
-    case "pills":
-      return pills({ ...safe, theme });
-    case "callout":
-      return callout({ ...safe, theme });
-    case "compare":
-      return compare({ ...safe, theme });
-    case "social":
-      return social({ ...safe, theme });
-    case "checklist":
-      return checklist({ ...safe, theme });
-    case "cover":
-      return cover({ ...safe, theme });
-    default: {
-      const never: never = safe;
-      throw new Error(`unknown card type: ${(never as Card).type}`);
+  try {
+    switch (safe.type) {
+      case "banner":
+        return banner({ ...safe, theme });
+      case "stats":
+        return stats({ ...safe, theme });
+      case "skills":
+        return skills({ ...safe, theme });
+      case "terminal":
+        return terminal({ ...safe, theme });
+      case "badge":
+        return badge({ ...safe, theme });
+      case "divider":
+        return divider({ ...safe, theme });
+      case "progress":
+        return progress({ ...safe, theme });
+      case "donut":
+        return donut({ ...safe, theme });
+      case "chart":
+        return chart({ ...safe, theme });
+      case "links":
+        return links({ ...safe, theme });
+      case "quote":
+        return quote({ ...safe, theme });
+      case "code":
+        return code({ ...safe, theme });
+      case "project":
+        return project({ ...safe, theme });
+      case "wave":
+        return wave({ ...safe, theme });
+      case "timeline":
+        return timeline({ ...safe, theme });
+      case "contributions":
+        return contributions({ ...safe, theme });
+      case "counter":
+        return counter({ ...safe, theme });
+      case "sparkline":
+        return sparkline({ ...safe, theme });
+      case "gauge":
+        return gauge({ ...safe, theme });
+      case "radar":
+        return radar({ ...safe, theme });
+      case "columns":
+        return columns({ ...safe, theme });
+      case "rating":
+        return rating({ ...safe, theme });
+      case "figure":
+        return figure({ ...safe, theme });
+      case "mark":
+        return mark({ ...safe, theme });
+      case "profile":
+        return profile({ ...safe, theme });
+      case "steps":
+        return steps({ ...safe, theme });
+      case "pills":
+        return pills({ ...safe, theme });
+      case "callout":
+        return callout({ ...safe, theme });
+      case "compare":
+        return compare({ ...safe, theme });
+      case "social":
+        return social({ ...safe, theme });
+      case "checklist":
+        return checklist({ ...safe, theme });
+      case "cover":
+        return cover({ ...safe, theme });
+      default: {
+        const never: never = safe;
+        throw new Error(`unknown card type: ${(never as Card).type}`);
+      }
     }
+  } catch (error) {
+    // Manifests are untyped JSON: a wrong shape deep in one card would otherwise
+    // surface as a bare TypeError with no hint about which card broke.
+    if (error instanceof TypeError || error instanceof RangeError) {
+      throw new Error(`invalid ${String(safe.type)} card options: ${error.message}`, { cause: error });
+    }
+    throw error;
   }
 }
 
