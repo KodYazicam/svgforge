@@ -205,10 +205,26 @@ describe("cards", () => {
   it("bounds wave sampling and coerces steps items", () => {
     const svg = wave({ title: "w", width: 1e9 });
     expect(svg.length).toBeLessThan(1_000_000);
+    const huge = wave({ title: "w", width: Number.MAX_VALUE });
+    expect(huge.length).toBeLessThan(1_000_000);
+    expect(huge).not.toContain("NaN");
     const stepsSvg = steps({ items: [1 as unknown as string, "two"] });
     expect(stepsSvg).toContain(">1</text>");
     expect(stepsSvg).toContain("two");
     expect(() => steps({ items: [{ x: 1 } as unknown as string] })).toThrow(/must be text/);
+  });
+
+  it("keeps derived geometry finite for huge card widths", () => {
+    const svgs = [
+      wave({ title: "w", width: 1e308 }),
+      skills({ items: [{ name: "a", level: 100 }], width: 1e308 }),
+      progress({ value: 100, width: 1e308 }),
+      sparkline({ values: [1, 5, 3, 8, 2], width: 1e308 }),
+    ];
+    for (const svg of svgs) {
+      expect(svg).not.toContain("NaN");
+      expect(svg).not.toContain("Infinity");
+    }
   });
 });
 

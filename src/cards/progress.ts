@@ -21,7 +21,8 @@ export function progress(options: ProgressOptions): string {
   const sans = fontStack(options.font, "sans");
   const pct = parsePercent(options.value);
   const barWidth = width - 56;
-  const filled = Math.round((barWidth * pct) / 100);
+  // Divide first: barWidth * pct overflows to Infinity for huge widths.
+  const filled = Math.round(barWidth * (pct / 100));
   const height = 118 + (options.caption ? 22 : 0);
   const barY = 84;
   const valueText =
