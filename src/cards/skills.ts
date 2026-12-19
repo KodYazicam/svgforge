@@ -24,7 +24,8 @@ export function skills(options: SkillsOptions): string {
       const y = 58 + i * 44;
       const level = Number(item.level);
       const pct = Number.isFinite(level) ? Math.max(0, Math.min(100, level)) : 0;
-      const filled = Math.round((barWidth * pct) / 100);
+      // Divide first: barWidth * pct overflows to Infinity for huge widths.
+      const filled = Math.round(barWidth * (pct / 100));
       const value =
         options.showValue
           ? `\n  <text x="${width - 28}" y="${y + 12}" text-anchor="end" fill="${theme.muted}" font-family="${mono}" font-size="13">${pct}%</text>`

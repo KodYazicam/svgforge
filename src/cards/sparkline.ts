@@ -44,7 +44,8 @@ export function sparkline(options: SparklineOptions): string {
     return scaledSpan === 0 ? 0.5 : clamp01((value / scale - min / scale) / scaledSpan);
   };
   const points = raw.map((value, i) => {
-    const x = plotX + (plotW * i) / (raw.length - 1);
+    // Multiply the fraction first: plotW * i overflows for huge widths.
+    const x = plotX + plotW * (i / (raw.length - 1));
     const y = plotY + plotH - plotH * normalize(value);
     return { x, y, value };
   });

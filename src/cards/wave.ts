@@ -13,8 +13,12 @@ function wavePath(width: number, height: number, y: number, amp: number, len: nu
   // Bound the sample count so a huge width cannot exhaust memory; the step
   // only grows once the span would need more than 5000 points.
   const step = Math.max(15, (end - start) / 5000);
-  for (let x = start; x <= end; x += step) {
-    const yy = y + amp * Math.sin((2 * Math.PI * (x + phase)) / len);
+  // The index bound keeps the loop finite even when width is not.
+  for (let x = start, i = 0; i <= 5000 && x <= end; x += step, i += 1) {
+    // Reduce modulo len before scaling: 2 * PI * x overflows for huge x,
+    // and sin(Infinity) is NaN.
+    const t = (((x + phase) % len) + len) % len;
+    const yy = y + amp * Math.sin((2 * Math.PI * t) / len);
     points.push(`${points.length === 0 ? "M" : "L"}${x.toFixed(1)},${yy.toFixed(1)}`);
   }
   return `${points.join("")}L${end.toFixed(1)},${height}L${start.toFixed(1)},${height}Z`;
