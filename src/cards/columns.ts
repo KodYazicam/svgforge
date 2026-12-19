@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ColumnItem {
   label: string;
@@ -44,7 +44,7 @@ export function columns(options: ColumnsOptions): string {
     })
     .join("");
   const inner = `
-  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"/>
+  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="38" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Columns")}</text>
   <line x1="28" y1="${baseline}" x2="${width - 28}" y2="${baseline}" stroke="${theme.line}" stroke-width="2"/>
 ${bars}

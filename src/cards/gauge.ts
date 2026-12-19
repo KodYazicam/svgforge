@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface GaugeOptions extends BaseCardOptions {
   title?: string;
@@ -48,7 +48,7 @@ export function gauge(options: GaugeOptions): string {
   const valueText = `${Math.round(raw * 10) / 10}${unit}`;
   const fontSize = valueText.length > 7 ? 30 : 38;
   const inner = `
-  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"/>
+  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="38" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Gauge")}</text>
   <path d="M${start.x},${start.y} A${r},${r} 0 0 1 ${end.x},${end.y}" fill="none" stroke="${theme.bg2}" stroke-width="${stroke}" stroke-linecap="round"/>
   <path d="M${start.x},${start.y} A${r},${r} 0 0 1 ${end.x},${end.y}" fill="none" stroke="${theme.accent}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${valueLen.toFixed(1)} ${arcLen.toFixed(1)}"/>

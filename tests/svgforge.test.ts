@@ -840,6 +840,22 @@ describe("manifest + cli", () => {
     expect(stats({ items: [{ label: "A", value: 1 }], borderWidth: 0 })).toContain('stroke-width="0"');
   });
 
+  it("honors border-width on every card with an outline", () => {
+    const outlined = [
+      badge({ label: "a", value: "b", style: "outline", borderWidth: 3 }),
+      columns({ items: [{ label: "A", value: 1 }], borderWidth: 3 }),
+      contributions({ weeks: [[1, 2, 3, 4, 0, 1, 2]], borderWidth: 3 }),
+      counter({ value: 1, borderWidth: 3 }),
+      figure({ url: "https://example.com/a.svg", borderWidth: 3 }),
+      gauge({ value: 10, borderWidth: 3 }),
+      radar({ items: [{ label: "A", value: 1 }, { label: "B", value: 2 }, { label: "C", value: 3 }], borderWidth: 3 }),
+      sparkline({ values: [1, 2], borderWidth: 3 }),
+    ];
+    for (const svg of outlined) {
+      expect(svg).toMatch(/<rect width="[^"]+" height="[^"]+"[^>]*stroke-width="3"/);
+    }
+  });
+
   it("covers mark shapes, gradients, and syntax comments", () => {
     expect(mark({ letter: "AB", shape: "circle" })).toContain("<circle");
     const square = mark({ letter: "ABC", shape: "square", radius: 4, gradient: ["#111111", "#222222"] });

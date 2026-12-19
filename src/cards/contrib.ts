@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, mixHex, seededRandom, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, mixHex, seededRandom, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ContributionsOptions extends BaseCardOptions {
   title?: string;
@@ -104,7 +104,7 @@ export function contributions(options: ContributionsOptions): string {
     )
     .join("");
   const inner = `
-  <rect width="${width}" height="${height}" rx="16" fill="${theme.bg}" stroke="${theme.line}"/>
+  <rect width="${width}" height="${height}" rx="16" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="34" fill="${theme.text}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">${escapeXml(options.title ?? "Contributions")}</text>
   <text x="${width - 28}" y="34" text-anchor="end" fill="${theme.muted}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">${escapeXml(totalText)}</text>
   ${grid}

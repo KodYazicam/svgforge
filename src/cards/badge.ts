@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, isValidColor, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, isValidColor, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface BadgeOptions extends BaseCardOptions {
   label: string;
@@ -27,7 +27,7 @@ export function badge(options: BadgeOptions): string {
   let inner: string;
   if (style === "outline") {
     inner = `
-  <rect width="${width}" height="${height}" rx="${radius}" fill="none" stroke="${theme.line}"/>
+  <rect width="${width}" height="${height}" rx="${radius}" fill="none" stroke="${theme.line}"${borderAttr(options)}/>
   <line x1="${left}" y1="0" x2="${left}" y2="${height}" stroke="${theme.line}"/>
   <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(options.label)}</text>
   <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.accent}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(options.value)}</text>
