@@ -13,6 +13,11 @@ export function counter(options: CounterOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
+  // value doubles as display text, but a computed count can arrive as a
+  // non-finite number and would silently render "NaN"/"Infinity" into the SVG.
+  if (typeof options.value === "number" && !Number.isFinite(options.value)) {
+    throw new Error(`counter value must be a finite number, got: ${String(options.value)}`);
+  }
   const text = `${options.prefix ?? ""}${options.value}${options.suffix ?? ""}`;
   const fontSize = text.length > 14 ? 34 : text.length > 9 ? 42 : 54;
   const height = options.height ?? 132;

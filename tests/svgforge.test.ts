@@ -931,6 +931,9 @@ describe("manifest + cli", () => {
 
   it("renders the extra card types and rejects bad input", () => {
     expect(counter({ title: "downloads", value: 1337, suffix: "/mo" })).toContain("1337/mo");
+    expect(counter({ value: "1.2k" })).toContain("1.2k");
+    expect(() => counter({ value: Number.NaN })).toThrow(/finite/);
+    expect(() => counter({ value: Number.POSITIVE_INFINITY })).toThrow(/finite/);
     expect(sparkline({ values: [1, 4, 2, 8], unit: "k" })).toContain("8k");
     expect(gauge({ value: 64, unit: "%" })).toContain("64%");
     expect(() => gauge({ value: 10, min: 10, max: 10 })).toThrow(/must differ/);
