@@ -322,6 +322,11 @@ describe("themes and overrides", () => {
   it("mixHex blends and seededRandom is stable", () => {
     expect(mixHex("#000000", "#ffffff", 0)).toBe("#000000");
     expect(mixHex("#000000", "#ffffff", 1)).toBe("#ffffff");
+    // 4- and 8-digit hex are accepted elsewhere; alpha digits must not shift channels.
+    expect(mixHex("#11223344", "#11223344", 0.5)).toBe("#112233");
+    expect(mixHex("#1234", "#1234", 0)).toBe("#112233");
+    expect(mixHex("#abc", "#abc", 0)).toBe("#aabbcc");
+    expect(() => mixHex("red", "#ffffff", 0)).toThrow(/invalid color/);
     const first = seededRandom(7);
     const second = seededRandom(7);
     const a = [first(), first(), first()];

@@ -16,14 +16,8 @@ export function svgId(seed: string, suffix = "g"): string {
 
 export function mixHex(a: string, b: string, t: number): string {
   const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
-  const parse = (hex: string): [number, number, number] => {
-    const raw = hex.replace("#", "");
-    const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
-    const value = Number.parseInt(full, 16);
-    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
-  };
-  const [ar, ag, ab] = parse(a);
-  const [br, bg, bb] = parse(b);
+  const [ar, ag, ab] = hexToRgb(a);
+  const [br, bg, bb] = hexToRgb(b);
   const r = clamp(ar + (br - ar) * t);
   const g = clamp(ag + (bg - ag) * t);
   const bl = clamp(ab + (bb - ab) * t);
