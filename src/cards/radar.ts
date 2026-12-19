@@ -26,7 +26,8 @@ export function radar(options: RadarOptions): string {
   if (items.length < 3) {
     throw new Error("radar needs at least three axes (--item Axis=level)");
   }
-  const levels = Math.max(2, Math.min(6, options.levels ?? 4));
+  const rawLevels = Number(options.levels ?? 4);
+  const levels = Number.isFinite(rawLevels) ? Math.max(2, Math.min(6, rawLevels)) : 4;
   const height = 340;
   const cx = width / 2;
   const cy = 188;

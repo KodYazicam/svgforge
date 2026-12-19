@@ -22,7 +22,8 @@ export function skills(options: SkillsOptions): string {
   const body = options.items
     .map((item, i) => {
       const y = 58 + i * 44;
-      const pct = Math.max(0, Math.min(100, item.level));
+      const level = Number(item.level);
+      const pct = Number.isFinite(level) ? Math.max(0, Math.min(100, level)) : 0;
       const filled = Math.round((barWidth * pct) / 100);
       const value =
         options.showValue
