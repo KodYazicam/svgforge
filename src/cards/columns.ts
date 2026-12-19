@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ColumnItem {
   label: string;
@@ -30,7 +30,7 @@ export function columns(options: ColumnsOptions): string {
   const plotH = baseline - plotTop;
   const slot = (width - 56) / items.length;
   const barW = Math.max(10, Math.min(64, slot * 0.6));
-  const max = Math.max(...items.map((item) => item.value), 1);
+  const max = Math.max(extent(items.map((item) => item.value)).max, 1);
   const bars = items
     .map((item, i) => {
       const x = 28 + slot * i + (slot - barW) / 2;

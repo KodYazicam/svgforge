@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ChartItem {
   label: string;
@@ -22,7 +22,7 @@ export function chart(options: ChartOptions): string {
     throw new Error("chart needs at least one item (--item Label=Value)");
   }
   const values = items.map((item) => (Number.isFinite(item.value) ? item.value : 0));
-  const max = Math.max(...values, 1);
+  const max = Math.max(extent(values).max, 1);
   const barWidth = width - 200;
   const body = items
     .map((item, i) => {

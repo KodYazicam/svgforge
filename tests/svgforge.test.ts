@@ -31,7 +31,7 @@ import { figure } from "../src/cards/figure.js";
 import { mark } from "../src/cards/mark.js";
 import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
 import { rating } from "../src/cards/rating.js";
-import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, wrapLines, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
+import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, extent, wrapLines, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
 import { loadSchema, clearSchemaCache, schemaCacheSize, SCHEMA_CACHE_LIMIT } from "../src/schema.js";
 import { run } from "../src/cli.js";
 import { invokedDirectly } from "../src/main.js";
@@ -225,6 +225,26 @@ describe("cards", () => {
       expect(svg).not.toContain("NaN");
       expect(svg).not.toContain("Infinity");
     }
+  });
+
+  it("keeps ratios meaningful when differences or sums overflow", () => {
+    const full = gauge({ value: 1e308, min: -1e308, max: 1e308 });
+    expect(full).not.toContain("NaN");
+    expect(full).toContain('stroke-dasharray="326.7 326.7"');
+    const mid = gauge({ value: 0, min: -1e308, max: 1e308 });
+    expect(mid).not.toContain("NaN");
+    expect(mid).toContain('stroke-dasharray="163.4 326.7"');
+    const equal = donut({ items: [{ label: "A", value: 1e308 }, { label: "B", value: 1e308 }] });
+    expect(equal).not.toContain("NaN");
+    expect(equal).toContain("50%");
+    expect(equal).not.toContain('stroke-dasharray="0.00');
+    expect(scaleSvg(banner({ title: "x", width: 1 }), 0.1)).toContain('width="1" height="16"');
+  });
+
+  it("computes extremes without spreading large arrays", () => {
+    const big = Array.from({ length: 200_000 }, (_, i) => i - 100_000);
+    expect(extent(big)).toEqual({ min: -100_000, max: 99_999 });
+    expect(extent([])).toEqual({ min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY });
   });
 });
 

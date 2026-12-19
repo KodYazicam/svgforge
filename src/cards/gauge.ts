@@ -13,6 +13,18 @@ function polar(cx: number, cy: number, r: number, angleDeg: number): { x: number
   return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
 }
 
+/** Where `value` sits between `low` and `high`, clamped to 0–1. */
+function fractionOf(value: number, low: number, high: number): number {
+  const span = high - low;
+  // The plain difference overflows to Infinity when the bounds span most of
+  // the double range, and Infinity / Infinity is NaN. Halving is exact, so
+  // fall back to half-scaled terms only when the span is not finite.
+  const fraction = Number.isFinite(span)
+    ? (value - low) / span
+    : (value / 2 - low / 2) / (high / 2 - low / 2);
+  return Math.max(0, Math.min(1, fraction));
+}
+
 export function gauge(options: GaugeOptions): string {
   const theme = cardTheme(options);
   const width = options.width ?? 420;
@@ -34,7 +46,7 @@ export function gauge(options: GaugeOptions): string {
   if (!Number.isFinite(raw)) {
     throw new Error(`gauge value must be a number, got: ${options.value}`);
   }
-  const fraction = Math.max(0, Math.min(1, (raw - low) / (high - low)));
+  const fraction = fractionOf(raw, low, high);
   const height = 220;
   const cx = width / 2;
   const cy = 160;

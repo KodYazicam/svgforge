@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, round1, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, round1, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SparklineOptions extends BaseCardOptions {
   title?: string;
@@ -28,8 +28,7 @@ export function sparkline(options: SparklineOptions): string {
   const plotW = width - plotX - 28;
   const plotY = 76;
   const plotH = 84;
-  let min = Math.min(...raw);
-  let max = Math.max(...raw);
+  let { min, max } = extent(raw);
   if (min === max) {
     min -= 1;
     max += 1;
