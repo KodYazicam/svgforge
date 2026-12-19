@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.3] - 2026-12-19
+
+### Fixed
+
+- `skills`, `rating` and `radar` guard non-finite options: a non-numeric
+  skill level no longer emits `width="NaN"`/`NaN%`, a non-numeric rating
+  count no longer emits `NaN/NaN`, and a non-numeric radar level count
+  falls back to the default grid.
+- `mixHex` parses 4- and 8-digit hex colors like `hexToRgb`, so alpha digits
+  no longer shift the mixed channels.
+
 ## [2.6.2] - 2026-12-19
 
 ### Fixed
