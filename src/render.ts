@@ -1,4 +1,5 @@
-import { posix, relative, resolve, sep } from "node:path";
+import { existsSync, realpathSync } from "node:fs";
+import { basename, dirname, join, posix, relative, resolve, sep } from "node:path";
 import { banner, type BannerOptions } from "./cards/banner.js";
 import { stats, type StatsOptions } from "./cards/stats.js";
 import { skills, type SkillsOptions } from "./cards/skills.js";
@@ -111,7 +112,32 @@ export interface Manifest {
 const VAR_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
 
 function substituteString(value: string, vars: Record<string, string | number>): string {
-  return value.replace(VAR_RE, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+  return value.replace(VAR_RE, (whole, key: string) => (Object.hasOwn(vars, key) ? String(vars[key]) : whole));
+}
+
+/** Numeric card fields that are interpolated verbatim into SVG attributes. */
+const NUMERIC_CARD_FIELDS = ["width", "height", "radius", "borderWidth", "opacity"] as const;
+
+/**
+ * Manifests are plain JSON, so a string can arrive where a number belongs and
+ * break out of the attribute it is interpolated into. Coerce and bound these
+ * fields before any card renders them.
+ */
+function sanitizeCardNumbers(card: Card): Card {
+  const out: Record<string, unknown> = { ...card };
+  for (const field of NUMERIC_CARD_FIELDS) {
+    const raw = out[field];
+    if (raw === undefined) continue;
+    const value = Number(raw);
+    const positive = field === "width" || field === "height";
+    if (!Number.isFinite(value) || value < 0 || (positive && value === 0)) {
+      throw new Error(
+        `invalid ${field} for ${String(card.type)} card: ${JSON.stringify(raw)} (use a ${positive ? "positive" : "non-negative"} number)`,
+      );
+    }
+    out[field] = value;
+  }
+  return out as unknown as Card;
 }
 
 export function substituteVars<T>(value: T, vars: Record<string, string | number> | undefined): T {
@@ -129,76 +155,94 @@ export function substituteVars<T>(value: T, vars: Record<string, string | number
 }
 
 export function renderCard(card: Card, fallbackTheme?: string): string {
-  const theme = card.theme ?? fallbackTheme;
-  switch (card.type) {
+  const safe = sanitizeCardNumbers(card);
+  const theme = safe.theme ?? fallbackTheme;
+  switch (safe.type) {
     case "banner":
-      return banner({ ...card, theme });
+      return banner({ ...safe, theme });
     case "stats":
-      return stats({ ...card, theme });
+      return stats({ ...safe, theme });
     case "skills":
-      return skills({ ...card, theme });
+      return skills({ ...safe, theme });
     case "terminal":
-      return terminal({ ...card, theme });
+      return terminal({ ...safe, theme });
     case "badge":
-      return badge({ ...card, theme });
+      return badge({ ...safe, theme });
     case "divider":
-      return divider({ ...card, theme });
+      return divider({ ...safe, theme });
     case "progress":
-      return progress({ ...card, theme });
+      return progress({ ...safe, theme });
     case "donut":
-      return donut({ ...card, theme });
+      return donut({ ...safe, theme });
     case "chart":
-      return chart({ ...card, theme });
+      return chart({ ...safe, theme });
     case "links":
-      return links({ ...card, theme });
+      return links({ ...safe, theme });
     case "quote":
-      return quote({ ...card, theme });
+      return quote({ ...safe, theme });
     case "code":
-      return code({ ...card, theme });
+      return code({ ...safe, theme });
     case "project":
-      return project({ ...card, theme });
+      return project({ ...safe, theme });
     case "wave":
-      return wave({ ...card, theme });
+      return wave({ ...safe, theme });
     case "timeline":
-      return timeline({ ...card, theme });
+      return timeline({ ...safe, theme });
     case "contributions":
-      return contributions({ ...card, theme });
+      return contributions({ ...safe, theme });
     case "counter":
-      return counter({ ...card, theme });
+      return counter({ ...safe, theme });
     case "sparkline":
-      return sparkline({ ...card, theme });
+      return sparkline({ ...safe, theme });
     case "gauge":
-      return gauge({ ...card, theme });
+      return gauge({ ...safe, theme });
     case "radar":
-      return radar({ ...card, theme });
+      return radar({ ...safe, theme });
     case "columns":
-      return columns({ ...card, theme });
+      return columns({ ...safe, theme });
     case "rating":
-      return rating({ ...card, theme });
+      return rating({ ...safe, theme });
     case "figure":
-      return figure({ ...card, theme });
+      return figure({ ...safe, theme });
     case "mark":
-      return mark({ ...card, theme });
+      return mark({ ...safe, theme });
     case "profile":
-      return profile({ ...card, theme });
+      return profile({ ...safe, theme });
     case "steps":
-      return steps({ ...card, theme });
+      return steps({ ...safe, theme });
     case "pills":
-      return pills({ ...card, theme });
+      return pills({ ...safe, theme });
     case "callout":
-      return callout({ ...card, theme });
+      return callout({ ...safe, theme });
     case "compare":
-      return compare({ ...card, theme });
+      return compare({ ...safe, theme });
     case "social":
-      return social({ ...card, theme });
+      return social({ ...safe, theme });
     case "checklist":
-      return checklist({ ...card, theme });
+      return checklist({ ...safe, theme });
     case "cover":
-      return cover({ ...card, theme });
+      return cover({ ...safe, theme });
     default: {
-      const never: never = card;
+      const never: never = safe;
       throw new Error(`unknown card type: ${(never as Card).type}`);
     }
+  }
+}
+
+/** Resolve symlinks on the deepest existing ancestor and keep the missing tail. */
+function realpathLoose(path: string): string {
+  let current = resolve(path);
+  const tail: string[] = [];
+  while (!existsSync(current)) {
+    const parent = dirname(current);
+    if (parent === current) break;
+    tail.unshift(basename(current));
+    current = parent;
+  }
+  try {
+    return join(realpathSync(current), ...tail);
+  } catch {
+    return resolve(path);
   }
 }
 
@@ -206,10 +250,18 @@ export function safeOutputPath(baseDir: string, file: string): string {
   if (!file || file.includes("\0") || posix.isAbsolute(file) || file.startsWith("/") || /^[A-Za-z]:[\\/]/.test(file)) {
     throw new Error(`refusing absolute output path: ${file}`);
   }
-  const target = resolve(baseDir, file);
-  const rel = relative(resolve(baseDir), target);
+  const base = resolve(baseDir);
+  const target = resolve(base, file);
+  const rel = relative(base, target);
   if (!rel || rel.startsWith("..") || rel.split(sep).includes("..")) {
     throw new Error(`refusing path traversal in out: ${file}`);
+  }
+  // A symlink inside base can still point outside it, so check the real paths.
+  const realBase = realpathLoose(base);
+  const realTarget = realpathLoose(target);
+  const realRel = relative(realBase, realTarget);
+  if (!realRel || realRel.startsWith("..") || realRel.split(sep).includes("..") || posix.isAbsolute(realRel)) {
+    throw new Error(`refusing symlink escape in out: ${file}`);
   }
   return target;
 }
