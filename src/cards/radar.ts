@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface RadarItem {
   label: string;
@@ -71,7 +71,7 @@ export function radar(options: RadarOptions): string {
       <stop offset="100%" stop-color="${theme.accent2}" stop-opacity="0.42"/>
     </radialGradient>
   </defs>
-  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"/>
+  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="38" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Radar")}</text>
 ${rings}
 ${spokes}

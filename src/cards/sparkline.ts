@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SparklineOptions extends BaseCardOptions {
   title?: string;
@@ -69,7 +69,7 @@ export function sparkline(options: SparklineOptions): string {
       <stop offset="100%" stop-color="${theme.accent}" stop-opacity="0.02"/>
     </linearGradient>
   </defs>
-  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"/>
+  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="38" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Sparkline")}</text>
   <text x="28" y="${plotY + 12}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(maxLabel)}</text>
   <text x="28" y="${plotY + plotH}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(minLabel)}</text>
