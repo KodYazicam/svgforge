@@ -31,16 +31,18 @@ export function figure(options: FigureOptions): string {
   // A short card with a caption leaves no room for the image; a negative
   // height makes the image and its clip path invalid SVG, so keep 1px.
   const imageHeight = Math.max(1, (options.caption ? height - 52 : height) - 24);
+  // A card narrower than the 12px padding would give the image a negative width.
+  const imageWidth = Math.max(1, width - 24);
   const clipId = `fig-${width}x${height}x${imageHeight}`;
   const inner = `
   <desc>External image — may not render in GitHub README</desc>
   <defs>
     <clipPath id="${clipId}">
-      <rect x="12" y="12" width="${width - 24}" height="${imageHeight}" rx="${Math.max(0, radius - 8)}"/>
+      <rect x="12" y="12" width="${imageWidth}" height="${imageHeight}" rx="${Math.max(0, radius - 8)}"/>
     </clipPath>
   </defs>
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
-  <image href="${escapeXml(assertHttpsUrl(options.url))}" x="12" y="12" width="${width - 24}" height="${imageHeight}" preserveAspectRatio="${fit}" clip-path="url(#${clipId})"/>
+  <image href="${escapeXml(assertHttpsUrl(options.url))}" x="12" y="12" width="${imageWidth}" height="${imageHeight}" preserveAspectRatio="${fit}" clip-path="url(#${clipId})"/>
 ${options.caption ? `  <text x="${width / 2}" y="${captionY}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="13">${escapeXml(options.caption)}</text>` : ""}
 `;
   return wrap(options.alt ?? options.caption ?? "figure", inner, width, height, options);

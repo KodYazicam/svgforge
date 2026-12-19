@@ -18,7 +18,7 @@ export function skills(options: SkillsOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const height = options.height ?? 64 + options.items.length * 44;
-  const barWidth = width - (options.showValue ? 116 : 56);
+  const barWidth = Math.max(0, width - (options.showValue ? 116 : 56));
   const body = options.items
     .map((item, i) => {
       const y = 58 + i * 44;

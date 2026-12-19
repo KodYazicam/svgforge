@@ -29,6 +29,7 @@ import { radar } from "../src/cards/radar.js";
 import { columns } from "../src/cards/columns.js";
 import { figure } from "../src/cards/figure.js";
 import { mark } from "../src/cards/mark.js";
+import { pills } from "../src/cards/pills.js";
 import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
 import { rating } from "../src/cards/rating.js";
 import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, extent, wrapLines, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
@@ -962,6 +963,28 @@ describe("manifest + cli", () => {
     ];
     for (const svg of outlined) {
       expect(svg).toMatch(/<rect width="[^"]+" height="[^"]+"[^>]*stroke-width="3"/);
+    }
+  });
+
+  it("hardens fractional scale, non-text items and tiny widths", () => {
+    // scaleSvg must scale fractional intrinsic sizes too (manifest widths).
+    const fractional = scaleSvg(banner({ title: "x", width: 100.5, height: 50.5 }), 2);
+    expect(fractional).toContain('width="201" height="101"');
+    expect(fractional).toContain('viewBox="0 0 100.5 50.5"');
+    // Non-text array entries: a clean error instead of a raw TypeError.
+    expect(() => terminal({ lines: [{ a: 1 } as unknown as string] })).toThrow(/terminal line must be text/);
+    expect(() => code({ lines: [{} as unknown as string] })).toThrow(/code line must be text/);
+    expect(() => pills({ tags: [{} as unknown as string] })).toThrow(/pills tag must be text/);
+    // Numbers are coerced to text, like steps does.
+    expect(terminal({ lines: [42 as unknown as string] })).toContain(">42</text>");
+    // Tiny widths and long labels never emit a negative element width.
+    for (const svg of [
+      divider({ label: "x".repeat(200) }),
+      progress({ value: 40, width: 1 }),
+      skills({ items: [{ name: "TS", level: 80 }], width: 1 }),
+      figure({ url: "https://example.com/a.svg", width: 1 }),
+    ]) {
+      expect(svg).not.toMatch(/(?:width|height|r|rx|ry)="-/);
     }
   });
 

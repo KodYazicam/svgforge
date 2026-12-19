@@ -14,9 +14,13 @@ export function terminal(options: TerminalOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const lineHeight = 22;
-  const height = options.height ?? 72 + options.lines.length * lineHeight;
+  const lines = options.lines.map((line) => {
+    if (typeof line === "object") throw new Error(`terminal line must be text, got: ${JSON.stringify(line)}`);
+    return String(line);
+  });
+  const height = options.height ?? 72 + lines.length * lineHeight;
   const promptMarker = options.prompt ?? "$";
-  const body = options.lines
+  const body = lines
     .map((line, i) => {
       const y = 68 + i * lineHeight;
       const isPrompt = line.startsWith(promptMarker) || line.startsWith(">");
@@ -24,7 +28,7 @@ export function terminal(options: TerminalOptions): string {
       return `  <text x="24" y="${y}" fill="${fill}" font-family="${mono}" font-size="14">${escapeXml(line)}</text>`;
     })
     .join("\n");
-  const lastY = 68 + (options.lines.length - 1) * lineHeight;
+  const lastY = 68 + (lines.length - 1) * lineHeight;
   const caret = options.caret
     ? `\n  <rect x="24" y="${lastY + 4}" width="8" height="14" fill="${theme.accent}">
     <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.06s" repeatCount="indefinite"/>

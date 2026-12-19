@@ -483,12 +483,30 @@ export function shadowAttr(id: string, on?: boolean): string {
 /** Multiply an SVG's intrinsic size (width/height attributes) keeping the viewBox. */
 export function scaleSvg(svg: string, factor: number): string {
   if (!Number.isFinite(factor) || factor === 1) return svg;
-  return svg.replace(
-    /(<svg xmlns="[^"]+" width=")(\d+)(" height=")(\d+)(")/,
-    (_whole, head: string, w: string, mid: string, h: string, tail: string) =>
-      // A tiny factor can round a 1px dimension to 0, which disables rendering.
-      `${head}${Math.max(1, Math.round(Number(w) * factor))}${mid}${Math.max(1, Math.round(Number(h) * factor))}${tail}`,
+  const start = svg.indexOf("<svg");
+  if (start === -1) return svg;
+  // End of the root tag, skipping quoted values (`>` is legal inside them).
+  let quote: string | undefined;
+  let end = -1;
+  for (let index = start; index < svg.length; index += 1) {
+    const char = svg[index];
+    if (quote !== undefined) {
+      if (char === quote) quote = undefined;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === ">") {
+      end = index;
+      break;
+    }
+  }
+  if (end === -1) return svg;
+  // Only standalone width/height attributes: the value may be fractional
+  // (manifest sizes), and `stroke-width` must not match.
+  const scaled = svg.slice(start, end).replace(/\s(width|height)="(\d+(?:\.\d+)?)"/g, (_whole, name: string, value: string) =>
+    // A tiny factor can round a 1px dimension to 0, which disables rendering.
+    ` ${name}="${Math.max(1, Math.round(Number(value) * factor))}"`,
   );
+  return svg.slice(0, start) + scaled + svg.slice(end);
 }
 
 export function wrapLines(text: string, maxChars: number): string[] {

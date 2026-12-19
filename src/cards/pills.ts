@@ -10,7 +10,10 @@ export function pills(options: PillsOptions): string {
   const width = options.width ?? 640;
   const radius = options.radius ?? 16;
   const sans = fontStack(options.font, "sans");
-  const tags = options.tags.filter(Boolean);
+  const tags = options.tags.filter(Boolean).map((tag) => {
+    if (typeof tag === "object") throw new Error(`pills tag must be text, got: ${JSON.stringify(tag)}`);
+    return String(tag);
+  });
   if (tags.length === 0) throw new Error("pills needs --tag text (repeat)");
   const gid = svgId(options.title ?? "pills", "pills");
   let x = 28;

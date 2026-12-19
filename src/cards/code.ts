@@ -75,7 +75,13 @@ export function code(options: CodeOptions): string {
   const radius = options.radius ?? 14;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const lines = options.lines.length > 0 ? options.lines : [" "];
+  const lines =
+    options.lines.length > 0
+      ? options.lines.map((line) => {
+          if (typeof line === "object") throw new Error(`code line must be text, got: ${JSON.stringify(line)}`);
+          return String(line);
+        })
+      : [" "];
   const lineHeight = 20;
   const height = options.height ?? 72 + lines.length * lineHeight;
   const showNumbers = options.lineNumbers === true;
