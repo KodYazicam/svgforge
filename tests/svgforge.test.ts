@@ -982,6 +982,7 @@ describe("manifest + cli", () => {
       divider({ label: "x".repeat(200) }),
       progress({ value: 40, width: 1 }),
       skills({ items: [{ name: "TS", level: 80 }], width: 1 }),
+      chart({ items: [{ label: "A", value: 1 }], width: 1 }),
       figure({ url: "https://example.com/a.svg", width: 1 }),
     ]) {
       expect(svg).not.toMatch(/(?:width|height|r|rx|ry)="-/);

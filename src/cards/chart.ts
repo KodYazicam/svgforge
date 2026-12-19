@@ -23,13 +23,14 @@ export function chart(options: ChartOptions): string {
   }
   const values = items.map((item) => (Number.isFinite(item.value) ? item.value : 0));
   const max = Math.max(extent(values).max, 1);
-  const barWidth = width - 200;
+  // A card narrower than the label column would give the bars a negative width.
+  const barWidth = Math.max(0, width - 200);
   const body = items
     .map((item, i) => {
       const y = 64 + i * 40;
       const value = Number.isFinite(item.value) ? item.value : 0;
       // Divide first: barWidth * value overflows to Infinity for huge values.
-      const filled = Math.max(2, Math.round(barWidth * (value / max)));
+      const filled = Math.min(barWidth, Math.max(2, Math.round(barWidth * (value / max))));
       const label = `${value}${options.unit ?? ""}`;
       return `
   <text x="28" y="${y + 14}" fill="${theme.muted}" font-family="${sans}" font-size="13">${escapeXml(item.label)}</text>
