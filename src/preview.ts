@@ -234,7 +234,19 @@ export function createPreviewServer(manifestPath: string, options: PreviewOption
       return;
     }
 
-    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    const url = (() => {
+      try {
+        return new URL(req.url ?? "/", "http://127.0.0.1");
+      } catch {
+        return undefined;
+      }
+    })();
+    if (!url) {
+      send(res, 400, "text/plain; charset=utf-8", "bad request\n", head, {
+        "Content-Security-Policy": HTML_CSP,
+      });
+      return;
+    }
     if (url.pathname === "/") {
       try {
         const payload = load();

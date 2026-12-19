@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Manifest card `width`, `height`, `radius`, `borderWidth`, and `opacity` are
   coerced to finite numbers (and bounded) before they reach SVG attributes,
   closing an attribute-injection hole in `render`.
+- `svgforge preview` answers `400 Bad Request` for a malformed request target
+  instead of crashing the server.
+- Unknown theme names and `{{var}}` placeholders no longer resolve to
+  `Object.prototype` members such as `constructor` or `__proto__`.
+- `donut` rejects non-finite or negative item values instead of emitting
+  `NaN`/`Infinity` into the SVG.
 
 ## [2.6.0] - 2026-12-18
 

@@ -315,7 +315,9 @@ export function themeCacheSize(): number {
 }
 
 export function resolveTheme(name?: string): Theme {
-  return THEMES[name ?? "midnight"] ?? THEMES.midnight;
+  const key = name ?? "midnight";
+  const theme = Object.hasOwn(THEMES, key) ? THEMES[key] : undefined;
+  return theme ?? THEMES.midnight;
 }
 
 export const FONT_MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
