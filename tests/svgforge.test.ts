@@ -161,7 +161,12 @@ describe("cards", () => {
   it("keeps motion opt-in and labels wrapped cards", () => {
     expect(wave({ title: "static" })).not.toContain("<animate");
     expect(terminal({ lines: ["$ echo hi"] })).not.toContain("<animate");
-    expect(wave({ title: "animated", animate: true })).toContain("<animateTransform");
+    const animatedWave = wave({ title: "animated", animate: true });
+    expect(animatedWave).toContain("<animateTransform");
+    // Each animation must be a child of the path it moves: as siblings of the
+    // paths they all animated the shared group instead.
+    expect((animatedWave.match(/<animateTransform/g) ?? []).length).toBe(3);
+    expect((animatedWave.match(/<path[^>]*(?<!\/)>\s*<animateTransform[^>]*\/>\s*<\/path>/g) ?? []).length).toBe(3);
     expect(terminal({ lines: ["$ echo hi"], caret: true })).toContain("<animate");
     const svg = banner({ title: "A&B" });
     expect(svg).toContain('role="img"');
@@ -991,6 +996,16 @@ describe("manifest + cli", () => {
     ]) {
       expect(svg).not.toMatch(/(?:width|height|r|rx|ry)="-/);
     }
+  });
+
+  it("names the card when malformed options throw", () => {
+    // Untyped JSON manifests: a wrong shape must name the card instead of
+    // surfacing a bare "x is not a function".
+    expect(() => renderCard({ type: "stats", items: 5 } as unknown as Card)).toThrow(/invalid stats card options/);
+    expect(() => renderCard({ type: "social", items: [{ name: 5, handle: 6 }] } as unknown as Card)).toThrow(/invalid social card options/);
+    expect(() => renderCard({ type: "banner", title: {} } as unknown as Card)).toThrow(/invalid banner card options/);
+    // Deliberate validation errors keep their own message.
+    expect(() => renderCard({ type: "gauge", value: "x" } as unknown as Card)).toThrow(/gauge value must be a number/);
   });
 
   it("keeps narrow dividers valid and compare text safe", () => {

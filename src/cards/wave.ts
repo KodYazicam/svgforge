@@ -47,10 +47,14 @@ export function wave(options: WaveOptions): string {
   const p1 = wavePath(width, height, y1, 10, 240, 0);
   const p2 = wavePath(width, height, y2, 13, 300, 90);
   const p3 = wavePath(width, height, y3, 9, 360, 180);
-  const animate = (len: number, dur: number): string =>
-    options.animate
-      ? `\n    <animateTransform attributeName="transform" type="translate" values="0 0; ${len} 0; 0 0" dur="${dur}s" repeatCount="indefinite"/>`
-      : "";
+  // SMIL animations target their parent element, so each animation must be a
+  // child of the wave path it moves; as siblings they all animated the group.
+  const waveLayer = (d: string, fill: string, opacity: number, len: number, dur: number): string => {
+    if (!options.animate) return `    <path d="${d}" fill="${fill}" fill-opacity="${opacity}"/>`;
+    return `    <path d="${d}" fill="${fill}" fill-opacity="${opacity}">
+      <animateTransform attributeName="transform" type="translate" values="0 0; ${len} 0; 0 0" dur="${dur}s" repeatCount="indefinite"/>
+    </path>`;
+  };
   const titleY = Math.round(height * 0.34);
   const inner = `
   <defs>
@@ -58,9 +62,9 @@ export function wave(options: WaveOptions): string {
   </defs>
 ${bg}
   <g clip-path="url(#${clip})">
-    <path d="${p1}" fill="${theme.accent2}" fill-opacity="0.28"/>${animate(240, 9)}
-    <path d="${p2}" fill="${theme.accent}" fill-opacity="0.42"/>${animate(-300, 7)}
-    <path d="${p3}" fill="${theme.line}" fill-opacity="0.55"/>${animate(360, 11)}
+${waveLayer(p1, theme.accent2, 0.28, 240, 9)}
+${waveLayer(p2, theme.accent, 0.42, -300, 7)}
+${waveLayer(p3, theme.line, 0.55, 360, 11)}
   </g>
   <text x="${width / 2}" y="${titleY}" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="42" font-weight="700">${escapeXml(options.title)}</text>
 ${options.subtitle ? `  <text x="${width / 2}" y="${titleY + 36}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="16">${escapeXml(options.subtitle)}</text>` : ""}

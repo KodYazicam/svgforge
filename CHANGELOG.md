@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.6] - 2026-12-19
+
+### Fixed
+
+- `wave --animate` attaches each animation to its own wave path. The three
+  `<animateTransform>` elements were siblings of the paths, so they all
+  animated the shared group with conflicting values instead of moving the
+  layers independently.
+- A malformed card in a manifest (for example `items` that is not an array)
+  now fails with `invalid <type> card options: …` instead of a bare
+  `TypeError` that did not say which card broke.
+
 ## [2.7.5] - 2026-12-19
 
 ### Fixed
