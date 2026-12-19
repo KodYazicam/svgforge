@@ -217,6 +217,14 @@ describe("documentation coverage", () => {
 
     expect(covered.size).toBe(CARD_TYPES.length);
   });
+
+  it("keeps examples in sync with the current renderer", () => {
+    const root = process.cwd();
+    const manifest = JSON.parse(readFileSync(join(root, "examples", "demo.json"), "utf8")) as Manifest;
+    for (const { file, svg } of renderManifest(manifest)) {
+      expect(readFileSync(join(root, "examples", file), "utf8"), file).toBe(svg);
+    }
+  });
 });
 
 interface ManifestSchema {
