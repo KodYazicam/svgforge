@@ -28,7 +28,9 @@ export function figure(options: FigureOptions): string {
   const sans = fontStack(options.font, "sans");
   const fit = options.fit === "contain" ? "xMidYMid meet" : "xMidYMid slice";
   const captionY = options.caption ? height - 18 : 0;
-  const imageHeight = (options.caption ? height - 52 : height) - 24;
+  // A short card with a caption leaves no room for the image; a negative
+  // height makes the image and its clip path invalid SVG, so keep 1px.
+  const imageHeight = Math.max(1, (options.caption ? height - 52 : height) - 24);
   const clipId = `fig-${width}x${height}x${imageHeight}`;
   const inner = `
   <desc>External image — may not render in GitHub README</desc>

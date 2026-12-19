@@ -75,7 +75,8 @@ export function contributions(options: ContributionsOptions): string {
   const left = 28;
   const top = 56;
   const gridWidth = weeks.length * (CELL + GAP) - GAP;
-  const width = left + gridWidth + 170;
+  // Like every other card, --width wins over the content-derived width.
+  const width = options.width ?? left + gridWidth + 170;
   const height = top + DAYS * (CELL + GAP) - GAP + 46;
   const cellsByLevel: string[][] = colors.map(() => []);
   for (let w = 0; w < weeks.length; w += 1) {

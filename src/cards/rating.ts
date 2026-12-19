@@ -25,7 +25,9 @@ export function rating(options: RatingOptions): string {
     throw new Error(`rating value must be a number (0–5), got: ${options.value}`);
   }
   const rawCount = Number(options.count ?? 5);
-  const count = Number.isFinite(rawCount) ? Math.max(1, Math.min(10, rawCount)) : 5;
+  // Array.from({ length }) truncates a fractional count, so the stars would
+  // disagree with the "/count" label; truncate before clamping instead.
+  const count = Number.isFinite(rawCount) ? Math.max(1, Math.min(10, Math.trunc(rawCount))) : 5;
   const value = Math.max(0, Math.min(count, raw));
   const full = Math.floor(value + 1e-9);
   const fraction = value - full;

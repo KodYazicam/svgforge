@@ -27,7 +27,9 @@ export function radar(options: RadarOptions): string {
     throw new Error("radar needs at least three axes (--item Axis=level)");
   }
   const rawLevels = Number(options.levels ?? 4);
-  const levels = Number.isFinite(rawLevels) ? Math.max(2, Math.min(6, rawLevels)) : 4;
+  // Array.from({ length }) truncates a fractional count, so a non-integer
+  // level count silently drew fewer rings than requested.
+  const levels = Number.isFinite(rawLevels) ? Math.max(2, Math.min(6, Math.trunc(rawLevels))) : 4;
   const height = 340;
   const cx = width / 2;
   const cy = 188;

@@ -186,6 +186,17 @@ describe("cards", () => {
     expect(radar({ items, levels: Number.NaN })).toBe(radar({ items }));
   });
 
+  it("keeps short figure cards valid and truncates fractional counts", () => {
+    const short = figure({ url: "https://example.com/a.svg", caption: "cap", height: 50 });
+    expect(short).not.toMatch(/(width|height)="-"/);
+    expect(short).toContain('height="1"');
+    expect(rating({ value: 4, count: 4.9 })).toContain(">4/4</text>");
+    expect(rating({ value: 4, count: 4.9 })).not.toContain("/4.9");
+    const items = [{ label: "A", value: 1 }, { label: "B", value: 2 }, { label: "C", value: 3 }];
+    expect(radar({ items, levels: 3.9 })).toBe(radar({ items, levels: 3 }));
+    expect(contributions({ weeks: [[1, 2, 3, 4, 0, 1, 2]], width: 300 })).toContain('width="300"');
+  });
+
   it("keeps extreme finite card numbers finite", () => {
     const chartSvg = chart({ items: [{ label: "a", value: 1e308 }] });
     expect(chartSvg).not.toContain("Infinity");
