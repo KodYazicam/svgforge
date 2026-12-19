@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.6] - 2026-12-19
+
+### Fixed
+
+- `gauge` keeps its arc finite when `min`/`max` span most of the double
+  range: the fraction falls back to half-scaled terms instead of
+  `Infinity / Infinity`, which shipped `stroke-dasharray="NaN ..."`.
+- `donut` normalizes item values by the largest one before summing, so a
+  sum that would overflow to `Infinity` no longer collapses every segment
+  to 0% and zero-length dashes.
+- `sparkline`, `chart` and `columns` compute their extremes without
+  spreading the values array, which overflowed the stack at ~100k items.
+- `scaleSvg` (the `--scale` flag) never rounds a dimension below 1px, so
+  `--width 1 --scale 0.1` no longer produces an unrenderable `width="0"`.
+
 ## [2.6.5] - 2026-12-19
 
 ### Fixed
