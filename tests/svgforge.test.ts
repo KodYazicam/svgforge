@@ -514,6 +514,31 @@ describe("manifest + cli", () => {
     expect(() => safeOutputPath("/tmp/out", "../evil.svg")).toThrow(/traversal/);
   });
 
+  it.skipIf(process.platform === "win32")("rejects output paths that escape through a symlink", () => {
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-link-"));
+    const base = join(dir, "base");
+    const outside = join(dir, "outside");
+    mkdirSync(base);
+    mkdirSync(outside);
+    symlinkSync(outside, join(base, "link"));
+    expect(() => safeOutputPath(base, "link/pwn.svg")).toThrow(/symlink escape/);
+    mkdirSync(join(base, "nested"));
+    symlinkSync(join(base, "nested"), join(base, "inside"));
+    expect(safeOutputPath(base, "inside/ok.svg")).toBe(join(base, "inside", "ok.svg"));
+  });
+
+  it("rejects non-numeric manifest card dimensions before they reach SVG attributes", () => {
+    expect(() =>
+      renderCard({ type: "banner", title: "x", width: '100" onload="alert(1)' } as unknown as Card),
+    ).toThrow(/invalid width for banner card/);
+    expect(() => renderManifest({ cards: [{ type: "banner", title: "x", height: Number.NaN }] })).toThrow(
+      /invalid height/,
+    );
+    const coerced = renderCard({ type: "banner", title: "x", width: "120" } as unknown as Card);
+    expect(coerced).toContain('width="120"');
+    expect(coerced).not.toContain("onload");
+  });
+
   it("rejects duplicate output paths", () => {
     expect(() =>
       renderManifest({
