@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-19
+
+### Added
+
+- `--height` now applies to every card type. Cards size to their content by
+  default; an explicit height grows (or shrinks) the canvas, so the flag is
+  no longer silently ignored outside `banner`, `cover`, `wave`, `divider` and
+  `figure`. `mark` also honors it instead of always using the width.
+
 ## [2.6.7] - 2026-12-19
 
 ### Fixed
