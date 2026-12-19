@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, wrapLines, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, textValue, wrapLines, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ProjectStat {
   label: string;
@@ -41,7 +41,7 @@ export function project(options: ProjectOptions): string {
       .map((item, i) => {
         const x = 28 + Math.round(i * colw);
         return `\n  <text x="${x}" y="${statsTop}" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(item.label)}</text>
-  <text x="${x}" y="${statsTop + 22}" fill="${theme.text}" font-family="${mono}" font-size="17" font-weight="700">${escapeXml(String(item.value))}</text>`;
+  <text x="${x}" y="${statsTop + 22}" fill="${theme.text}" font-family="${mono}" font-size="17" font-weight="700">${escapeXml(textValue(item.value, "project stat value"))}</text>`;
       })
       .join("");
     end = statsTop + 22 + 8;

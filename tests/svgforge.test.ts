@@ -30,6 +30,7 @@ import { columns } from "../src/cards/columns.js";
 import { figure } from "../src/cards/figure.js";
 import { mark } from "../src/cards/mark.js";
 import { pills } from "../src/cards/pills.js";
+import { profile } from "../src/cards/profile.js";
 import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
 import { rating } from "../src/cards/rating.js";
 import { compare } from "../src/cards/compare.js";
@@ -1022,6 +1023,26 @@ describe("manifest + cli", () => {
     expect(compare({ left: "before", right: "after", items: [{ label: "x", left: "1", right: "2" }] })).toContain(">before</text>");
     expect(() => compare({ items: [{ label: "x", left: {} as unknown as string, right: "y" }] })).toThrow(/compare text must be text/);
     expect(compare({ items: [{ label: 5 as unknown as string, left: 1 as unknown as string, right: 2 as unknown as string }] })).toContain(">5</text>");
+  });
+
+  it("rejects object text fields and keeps smooth sparkline coordinates finite", () => {
+    // Manifests are plain JSON: an object in a text field must fail with the
+    // field name instead of silently rendering "[object Object]".
+    expect(() => counter({ value: {} as unknown as string })).toThrow(/counter value must be text/);
+    expect(() => counter({ value: 1, suffix: {} as unknown as string })).toThrow(/counter suffix must be text/);
+    expect(() => counter({ value: 1, suffix: Number.POSITIVE_INFINITY as unknown as string })).toThrow(/counter suffix must be a finite number/);
+    expect(() => sparkline({ values: [1, 2], unit: {} as unknown as string })).toThrow(/sparkline unit must be text/);
+    expect(() => gauge({ value: 50, unit: {} as unknown as string })).toThrow(/gauge unit must be text/);
+    expect(() => stats({ items: [{ label: "A", value: {} as unknown as string }] })).toThrow(/stats item value must be text/);
+    expect(() => project({ name: "p", items: [{ label: "A", value: {} as unknown as string }] })).toThrow(/project stat value must be text/);
+    expect(() => profile({ name: "p", items: [{ label: "A", value: {} as unknown as string }] })).toThrow(/profile item value must be text/);
+    expect(() => timeline({ items: [{ date: {} as unknown as string, label: "x" }] })).toThrow(/timeline item date must be text/);
+    // Scalars are still coerced and null stays empty.
+    expect(stats({ items: [{ label: "A", value: 42 }] })).toContain(">42</text>");
+    expect(timeline({ items: [{ date: null as unknown as string, label: "x" }] })).not.toContain("[object Object]");
+    // A huge width must not overflow the smooth path midpoint to Infinity.
+    const huge = sparkline({ values: [4, 9, 6], width: Number.MAX_VALUE, smooth: true });
+    expect(huge).not.toMatch(/NaN|Infinity/);
   });
 
   it("covers mark shapes, gradients, and syntax comments", () => {

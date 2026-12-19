@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ProfileOptions extends BaseCardOptions {
   name: string;
@@ -21,7 +21,7 @@ export function profile(options: ProfileOptions): string {
     .map((item, i) => {
       const x = 28 + i * ((width - 56) / Math.max(stats.length, 1));
       return `  <text x="${x}" y="${height - 36}" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(item.label)}</text>
-  <text x="${x}" y="${height - 16}" fill="${theme.text}" font-family="${mono}" font-size="16" font-weight="700">${escapeXml(String(item.value))}</text>`;
+  <text x="${x}" y="${height - 16}" fill="${theme.text}" font-family="${mono}" font-size="16" font-weight="700">${escapeXml(textValue(item.value, "profile item value"))}</text>`;
     })
     .join("\n");
   const inner = `

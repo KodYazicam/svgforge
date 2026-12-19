@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, extent, fontStack, round1, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, round1, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SparklineOptions extends BaseCardOptions {
   title?: string;
@@ -55,7 +55,10 @@ export function sparkline(options: SparklineOptions): string {
     for (let i = 1; i < points.length; i += 1) {
       const prev = points[i - 1];
       const current = points[i];
-      const midX = (prev.x + current.x) / 2;
+      // Huge widths overflow x1 + x2 to Infinity; halving each term is exact
+      // enough and stays finite (the sum itself is kept for normal widths).
+      const sum = prev.x + current.x;
+      const midX = Number.isFinite(sum) ? sum / 2 : prev.x / 2 + current.x / 2;
       path += ` Q${midX.toFixed(1)},${prev.y.toFixed(1)} ${current.x.toFixed(1)},${current.y.toFixed(1)}`;
     }
     line = path;
@@ -67,7 +70,7 @@ export function sparkline(options: SparklineOptions): string {
     .map((p) => `  <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${theme.accent}"/>`)
     .join("\n");
   const last = points[points.length - 1];
-  const unit = options.unit ?? "";
+  const unit = textValue(options.unit, "sparkline unit");
   const minLabel = `${round1(min)}${unit}`;
   const maxLabel = `${round1(max)}${unit}`;
   const inner = `

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface StatItem {
   label: string;
@@ -23,7 +23,7 @@ export function stats(options: StatsOptions): string {
       const y = 70 + i * 36;
       return `
   <text x="28" y="${y}" fill="${theme.muted}" font-family="${sans}" font-size="14">${escapeXml(item.label)}</text>
-  <text x="${width - 28}" y="${y}" text-anchor="end" fill="${theme.text}" font-family="${mono}" font-size="16" font-weight="700">${escapeXml(String(item.value))}</text>`;
+  <text x="${width - 28}" y="${y}" text-anchor="end" fill="${theme.text}" font-family="${mono}" font-size="16" font-weight="700">${escapeXml(textValue(item.value, "stats item value"))}</text>`;
     })
     .join("");
   const inner = `
