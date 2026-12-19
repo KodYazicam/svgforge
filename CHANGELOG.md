@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.5] - 2026-12-19
+
+### Fixed
+
+- `wave`, `skills`, `progress` and `sparkline` keep derived geometry finite
+  for huge card widths: the wave sine phase is reduced before scaling and its
+  sample loop is bounded, and bar/plot sizes multiply the fraction first.
+
 ## [2.6.4] - 2026-12-19
 
 ### Fixed
