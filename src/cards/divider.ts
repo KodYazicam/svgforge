@@ -15,9 +15,11 @@ export function divider(options: DividerOptions): string {
     const label = escapeXml(options.label);
     const half = Math.ceil(options.label.length * 4.2 + 18);
     const gap = 14;
+    // A long label can outgrow the card; a negative width is invalid SVG.
+    const side = Math.max(0, width / 2 - half - gap);
     inner = `
-  <rect x="0" y="${y - 1}" width="${width / 2 - half - gap}" height="2" fill="${theme.line}"/>
-  <rect x="${width / 2 + half + gap}" y="${y - 1}" width="${width / 2 - half - gap}" height="2" fill="${theme.line}"/>
+  <rect x="0" y="${y - 1}" width="${side}" height="2" fill="${theme.line}"/>
+  <rect x="${width / 2 + half + gap}" y="${y - 1}" width="${side}" height="2" fill="${theme.line}"/>
   <rect x="${width / 2 - half}" y="${y - 11}" width="${half * 2}" height="22" rx="11" fill="${theme.bg2}" stroke="${theme.line}"/>
   <text x="${width / 2}" y="${y + 4}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12" letter-spacing="1.5">${label}</text>
 `;
