@@ -32,6 +32,7 @@ import { mark } from "../src/cards/mark.js";
 import { pills } from "../src/cards/pills.js";
 import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
 import { rating } from "../src/cards/rating.js";
+import { compare } from "../src/cards/compare.js";
 import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, extent, wrapLines, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
 import { loadSchema, clearSchemaCache, schemaCacheSize, SCHEMA_CACHE_LIMIT } from "../src/schema.js";
 import { run } from "../src/cli.js";
@@ -990,6 +991,22 @@ describe("manifest + cli", () => {
     ]) {
       expect(svg).not.toMatch(/(?:width|height|r|rx|ry)="-/);
     }
+  });
+
+  it("keeps narrow dividers valid and compare text safe", () => {
+    // Unlabeled dividers narrower than the 80px accent bar must not emit negative widths.
+    for (const width of [1, 40, 79, 80, 81]) {
+      expect(divider({ width })).not.toMatch(/(?:width|height|r|rx|ry)="-"/);
+    }
+    expect(divider({ width: 79 })).toContain('width="79"');
+    expect(divider({ width: 880 })).toContain('width="80"');
+    // Compare headers default like the CLI, and non-text values fail cleanly.
+    const defaults = compare({ items: [{ label: "Speed", left: "slow", right: "fast" }] });
+    expect(defaults).toContain(">A</text>");
+    expect(defaults).toContain(">B</text>");
+    expect(compare({ left: "before", right: "after", items: [{ label: "x", left: "1", right: "2" }] })).toContain(">before</text>");
+    expect(() => compare({ items: [{ label: "x", left: {} as unknown as string, right: "y" }] })).toThrow(/compare text must be text/);
+    expect(compare({ items: [{ label: 5 as unknown as string, left: 1 as unknown as string, right: 2 as unknown as string }] })).toContain(">5</text>");
   });
 
   it("covers mark shapes, gradients, and syntax comments", () => {

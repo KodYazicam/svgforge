@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.5] - 2026-12-19
+
+### Fixed
+
+- `divider` without a label clamps its bars on cards narrower than the accent
+  bar, so no negative `width` is emitted.
+- `compare` defaults the column headers to `A`/`B` like the CLI and reports
+  non-text values with a clear error instead of a raw `TypeError`.
+
 ## [2.7.4] - 2026-12-19
 
 ### Fixed
