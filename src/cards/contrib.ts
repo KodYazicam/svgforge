@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, mixHex, seededRandom, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, mixHex, seededRandom, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ContributionsOptions extends BaseCardOptions {
   title?: string;
@@ -78,6 +78,8 @@ export function contributions(options: ContributionsOptions): string {
   // Like every other card, --width wins over the content-derived width.
   const width = options.width ?? left + gridWidth + 170;
   const height = options.height ?? top + DAYS * (CELL + GAP) - GAP + 46;
+  const radius = options.radius ?? 16;
+  const sans = fontStack(options.font, "sans");
   const cellsByLevel: string[][] = colors.map(() => []);
   for (let w = 0; w < weeks.length; w += 1) {
     for (let d = 0; d < DAYS; d += 1) {
@@ -105,13 +107,13 @@ export function contributions(options: ContributionsOptions): string {
     )
     .join("");
   const inner = `
-  <rect width="${width}" height="${height}" rx="16" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
-  <text x="28" y="34" fill="${theme.text}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">${escapeXml(options.title ?? "Contributions")}</text>
-  <text x="${width - 28}" y="34" text-anchor="end" fill="${theme.muted}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">${escapeXml(totalText)}</text>
+  <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
+  <text x="28" y="34" fill="${theme.text}" font-family="${sans}" font-size="16" font-weight="700">${escapeXml(options.title ?? "Contributions")}</text>
+  <text x="${width - 28}" y="34" text-anchor="end" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(totalText)}</text>
   ${grid}
-  <text x="${legendX}" y="${legendY + CELL - 3}" fill="${theme.muted}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Less</text>
+  <text x="${legendX}" y="${legendY + CELL - 3}" fill="${theme.muted}" font-family="${sans}" font-size="11">Less</text>
   ${legend}
-  <text x="${swatchStart + colors.length * (CELL + GAP + 6) + 6}" y="${legendY + CELL - 3}" fill="${theme.muted}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">More</text>
+  <text x="${swatchStart + colors.length * (CELL + GAP + 6) + 6}" y="${legendY + CELL - 3}" fill="${theme.muted}" font-family="${sans}" font-size="11">More</text>
 `;
   return wrap(options.title ?? "contributions", inner, width, height, options);
 }

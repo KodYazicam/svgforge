@@ -15,9 +15,14 @@ export function badge(options: BadgeOptions): string {
   const theme = cardTheme(options);
   const sans = fontStack(options.font, "sans");
   const style = options.style ?? "flat";
-  const left = textWidth(options.label);
-  const right = textWidth(options.value);
-  const width = left + right;
+  const naturalLeft = textWidth(options.label);
+  const naturalRight = textWidth(options.value);
+  const width = options.width ?? naturalLeft + naturalRight;
+  // Scale both segments when --width is explicit so the text stays centered
+  // in its half instead of hugging the left edge of a wider badge.
+  const scale = width / (naturalLeft + naturalRight);
+  const left = naturalLeft * scale;
+  const right = width - left;
   const height = options.height ?? 28;
   const radius = options.radius ?? (style === "plastic" ? 8 : 6);
   if (options.labelColor !== undefined && !isValidColor(options.labelColor)) {

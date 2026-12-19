@@ -115,6 +115,9 @@ describe("cards", () => {
     expect(timelineSvg).toContain("v1.0");
     expect(timelineSvg).toContain("2026-09-01");
     expect(timelineSvg).toContain("<circle");
+    const styledTimeline = timeline({ items: [{ date: "2026", label: "x" }], radius: 4, font: "Test Sans" });
+    expect(styledTimeline).toContain('rx="4"');
+    expect(styledTimeline).toContain("Test Sans");
     const weeks = randomWeeks(42);
     expect(weeks).toHaveLength(52);
     expect(weeks.every((week) => week.length === 7)).toBe(true);
@@ -123,6 +126,9 @@ describe("cards", () => {
     expect(contribSvg).toContain("1337");
     expect(contribSvg).toContain("rect");
     expect(contribSvg).toMatch(/<g fill="#[0-9a-f]{6}">/);
+    const styledContrib = contributions({ weeks: [[1, 2, 3, 4, 0, 1, 2]], radius: 4, font: "Test Sans" });
+    expect(styledContrib).toContain('rx="4"');
+    expect(styledContrib).toContain("Test Sans");
     expect((contribSvg.match(/<rect /g) ?? []).length).toBe(52 * 7 + 1 + 5);
     expect(Buffer.byteLength(contribSvg, "utf8")).toBeLessThan(22000);
     expect(contributions({ title: "Contributions", seed: 42, total: 1337 })).toBe(contribSvg);
@@ -138,6 +144,9 @@ describe("cards", () => {
     expect(outline).toContain('fill="none"');
     const plastic = badge({ label: "a", value: "b", style: "plastic" });
     expect(plastic).toContain("linearGradient");
+    const naturalWidth = Number(flat.match(/width="(\d+)"/)?.[1]);
+    expect(badge({ label: "a", value: "b", width: 300 })).toContain('width="300"');
+    expect(Number(badge({ label: "a", value: "b", width: naturalWidth * 2 }).match(/width="(\d+)"/)?.[1])).toBe(naturalWidth * 2);
     expect(() => badge({ label: "a", value: "b", labelColor: "nope" })).toThrow(/label color/);
   });
 
