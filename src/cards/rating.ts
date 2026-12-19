@@ -33,7 +33,7 @@ export function rating(options: RatingOptions): string {
   const fraction = value - full;
   const width = options.width ?? 380;
   const radius = options.radius ?? 16;
-  const height = 132;
+  const height = options.height ?? 132;
   const gid = svgId(`rating|${theme.name}|${value}`, "star");
   const r = 12;
   const gap = 8;

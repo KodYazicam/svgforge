@@ -27,7 +27,7 @@ export function pills(options: PillsOptions): string {
     x += w + 10;
     return chip;
   });
-  const height = y + 52;
+  const height = options.height ?? y + 52;
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="36" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Stack")}</text>

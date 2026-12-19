@@ -16,7 +16,7 @@ export function compare(options: CompareOptions): string {
   const items = options.items;
   if (items.length === 0) throw new Error("compare needs --item Label|left|right");
   const gid = svgId(options.title ?? "compare", "cmp");
-  const height = 88 + items.length * 36;
+  const height = options.height ?? 88 + items.length * 36;
   const mid = Math.round(width * 0.42);
   const rightX = Math.round(width * 0.72);
   const rows = items

@@ -18,7 +18,7 @@ export function badge(options: BadgeOptions): string {
   const left = textWidth(options.label);
   const right = textWidth(options.value);
   const width = left + right;
-  const height = 28;
+  const height = options.height ?? 28;
   const radius = options.radius ?? (style === "plastic" ? 8 : 6);
   if (options.labelColor !== undefined && !isValidColor(options.labelColor)) {
     throw new Error(`invalid label color: ${options.labelColor} (use #rrggbb)`);

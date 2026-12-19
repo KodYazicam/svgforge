@@ -38,7 +38,7 @@ export function chart(options: ChartOptions): string {
   <text x="${150 + barWidth + 14}" y="${y + 14}" fill="${theme.text}" font-family="${mono}" font-size="13" font-weight="700">${escapeXml(label)}</text>`;
     })
     .join("");
-  const height = 64 + items.length * 40 + 16;
+  const height = options.height ?? 64 + items.length * 40 + 16;
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="28" y="36" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Chart")}</text>

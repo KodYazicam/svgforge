@@ -22,7 +22,7 @@ export function sparkline(options: SparklineOptions): string {
   if (raw.length < 2) {
     throw new Error("sparkline needs at least two numbers (--values 3,5,2,8)");
   }
-  const height = 190;
+  const height = options.height ?? 190;
   const padX = 28;
   const plotX = padX + 44;
   const plotW = width - plotX - 28;

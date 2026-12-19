@@ -14,7 +14,7 @@ export function terminal(options: TerminalOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const lineHeight = 22;
-  const height = 72 + options.lines.length * lineHeight;
+  const height = options.height ?? 72 + options.lines.length * lineHeight;
   const promptMarker = options.prompt ?? "$";
   const body = options.lines
     .map((line, i) => {

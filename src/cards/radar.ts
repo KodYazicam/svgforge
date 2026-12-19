@@ -30,7 +30,7 @@ export function radar(options: RadarOptions): string {
   // Array.from({ length }) truncates a fractional count, so a non-integer
   // level count silently drew fewer rings than requested.
   const levels = Number.isFinite(rawLevels) ? Math.max(2, Math.min(6, Math.trunc(rawLevels))) : 4;
-  const height = 340;
+  const height = options.height ?? 340;
   const cx = width / 2;
   const cy = 188;
   const maxR = 92;

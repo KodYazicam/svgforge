@@ -13,7 +13,7 @@ export function checklist(options: ChecklistOptions): string {
   const items = options.items.filter((item) => item.text);
   if (items.length === 0) throw new Error("checklist needs --item text or --item done:text");
   const gid = svgId(options.title ?? "check", "check");
-  const height = 64 + items.length * 36;
+  const height = options.height ?? 64 + items.length * 36;
   const rows = items
     .map((item, i) => {
       const y = 78 + i * 36;

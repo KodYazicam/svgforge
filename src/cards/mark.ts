@@ -34,6 +34,7 @@ export function mark(options: MarkOptions): string {
     shapeRect = `<rect width="${size}" height="${size}" rx="${rx}" fill="url(#${gid})"/>`;
   }
   const fontSize = letter.length === 1 ? 76 : letter.length === 2 ? 54 : 40;
+  const height = options.height ?? size;
   const inner = `
   <defs>
     <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
@@ -43,5 +44,5 @@ export function mark(options: MarkOptions): string {
   ${shapeRect}
   <text x="${size / 2}" y="${size / 2 + fontSize * 0.35}" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="${fontSize}" font-weight="800">${escapeXml(letter)}</text>
 `;
-  return wrap(`mark ${letter}`, inner, size, size, options);
+  return wrap(`mark ${letter}`, inner, size, height, options);
 }

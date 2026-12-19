@@ -15,7 +15,7 @@ export function timeline(options: TimelineOptions): string {
   const width = options.width ?? 560;
   const items = options.items ?? [];
   const rowHeight = 44;
-  const height = 64 + items.length * rowHeight + 12;
+  const height = options.height ?? 64 + items.length * rowHeight + 12;
   const railX = 40;
   const body = items
     .map((item, i) => {

@@ -1023,6 +1023,14 @@ describe("manifest + cli", () => {
       expect(width, card.type).toBeGreaterThan(20);
       expect(height, card.type).toBeGreaterThan(20);
     }
+    for (const card of samples) {
+      const tall = renderCard({ ...card, height: 500 });
+      expect(Number(tall.match(/<svg[^>]*height="(\d+)"/)?.[1]), card.type).toBe(500);
+      const short = renderCard({ ...card, height: 40 });
+      expect(Number(short.match(/<svg[^>]*height="(\d+)"/)?.[1]), card.type).toBe(40);
+      expect(short, card.type).not.toMatch(/(width|height)="-"/);
+      expect(short.includes("NaN"), card.type).toBe(false);
+    }
     expect(rating({ value: 4.5 })).toContain("<path");
     const faded = renderCard({ type: "badge", label: "a", value: "b", opacity: 0.4 });
     expect(faded).toContain('opacity="0.4"');
@@ -1521,6 +1529,10 @@ describe("cli coverage", () => {
       const statsOut = join(dir, "border.svg");
       expect(run(["stats", "--item", "A=1", "--border-width", "3", "--out", statsOut])).toBe(0);
       expect(readFileSync(statsOut, "utf8")).toContain('stroke-width="3"');
+
+      const tallOut = join(dir, "tall.svg");
+      expect(run(["stats", "--item", "A=1", "--height", "300", "-o", tallOut])).toBe(0);
+      expect(readFileSync(tallOut, "utf8")).toContain('height="300"');
 
       const flatOut = join(dir, "flat.svg");
       expect(run(["wave", "--title", "Flat", "--flat", "-o", flatOut])).toBe(0);

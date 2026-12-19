@@ -14,7 +14,7 @@ export function callout(options: CalloutOptions): string {
   const tone = options.tone ?? "info";
   const mark = tone === "warn" ? "!" : tone === "tip" ? "*" : "i";
   const gid = svgId(options.title ?? options.text.slice(0, 12), "callout");
-  const height = 120;
+  const height = options.height ?? 120;
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <rect x="0" y="0" width="8" height="${height}" rx="4" fill="${tone === "warn" ? theme.accent2 : theme.accent}"/>

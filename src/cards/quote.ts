@@ -25,7 +25,7 @@ export function quote(options: QuoteOptions): string {
   const author = options.author
     ? `\n  <text x="${width - 28}" y="${authorY}" text-anchor="end" fill="${theme.muted}" font-family="${sans}" font-size="14" font-style="italic">— ${escapeXml(options.author)}</text>`
     : "";
-  const height = 52 + lines.length * lineHeight + (options.author ? 44 : 20);
+  const height = options.height ?? 52 + lines.length * lineHeight + (options.author ? 44 : 20);
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <text x="30" y="82" fill="${theme.accent}" font-family="${sans}" font-size="64" font-weight="700">“</text>

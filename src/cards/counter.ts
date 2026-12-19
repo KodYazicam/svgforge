@@ -15,7 +15,7 @@ export function counter(options: CounterOptions): string {
   const sans = fontStack(options.font, "sans");
   const text = `${options.prefix ?? ""}${options.value}${options.suffix ?? ""}`;
   const fontSize = text.length > 14 ? 34 : text.length > 9 ? 42 : 54;
-  const height = 132;
+  const height = options.height ?? 132;
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <rect x="0" y="0" width="8" height="${height}" rx="4" fill="${theme.accent}"/>

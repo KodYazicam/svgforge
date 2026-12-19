@@ -62,7 +62,7 @@ export function donut(options: DonutOptions): string {
       return segment;
     })
     .join("\n");
-  const height = Math.max(190, 64 + items.length * 30 + 28);
+  const height = options.height ?? Math.max(190, 64 + items.length * 30 + 28);
   const centerText = options.center
     ? `\n  <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="${theme.text}" font-family="${mono}" font-size="18" font-weight="700">${escapeXml(options.center)}</text>`
     : "";
