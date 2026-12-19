@@ -24,6 +24,12 @@ export function mixHex(a: string, b: string, t: number): string {
   return `#${[r, g, bl].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** Round to one decimal without overflowing to Infinity for huge finite values. */
+export function round1(value: number): number {
+  const scaled = value * 10;
+  return Number.isFinite(scaled) ? Math.round(scaled) / 10 : value;
+}
+
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

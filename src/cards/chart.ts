@@ -28,7 +28,8 @@ export function chart(options: ChartOptions): string {
     .map((item, i) => {
       const y = 64 + i * 40;
       const value = Number.isFinite(item.value) ? item.value : 0;
-      const filled = Math.max(2, Math.round((barWidth * value) / max));
+      // Divide first: barWidth * value overflows to Infinity for huge values.
+      const filled = Math.max(2, Math.round(barWidth * (value / max)));
       const label = `${value}${options.unit ?? ""}`;
       return `
   <text x="28" y="${y + 14}" fill="${theme.muted}" font-family="${sans}" font-size="13">${escapeXml(item.label)}</text>

@@ -34,7 +34,8 @@ export function columns(options: ColumnsOptions): string {
   const bars = items
     .map((item, i) => {
       const x = 28 + slot * i + (slot - barW) / 2;
-      const barH = Math.max(2, (plotH * item.value) / max);
+      // Divide first: plotH * value overflows to Infinity for huge values.
+      const barH = Math.max(2, plotH * (item.value / max));
       const y = baseline - barH;
       const value = `${item.value}${options.unit ?? ""}`;
       return `
