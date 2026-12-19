@@ -10,7 +10,10 @@ export function steps(options: StepsOptions): string {
   const width = options.width ?? 640;
   const radius = options.radius ?? 16;
   const sans = fontStack(options.font, "sans");
-  const items = options.items.filter(Boolean);
+  const items = options.items.filter(Boolean).map((item) => {
+    if (typeof item === "object") throw new Error(`steps item must be text, got: ${JSON.stringify(item)}`);
+    return String(item);
+  });
   if (items.length === 0) throw new Error("steps needs --item text (repeat)");
   const gid = svgId(options.title ?? "steps", "steps");
   const row = 52;

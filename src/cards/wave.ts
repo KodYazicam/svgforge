@@ -10,7 +10,10 @@ function wavePath(width: number, height: number, y: number, amp: number, len: nu
   const points: string[] = [];
   const start = -len * 2;
   const end = width + len * 2;
-  for (let x = start; x <= end; x += 15) {
+  // Bound the sample count so a huge width cannot exhaust memory; the step
+  // only grows once the span would need more than 5000 points.
+  const step = Math.max(15, (end - start) / 5000);
+  for (let x = start; x <= end; x += step) {
     const yy = y + amp * Math.sin((2 * Math.PI * (x + phase)) / len);
     points.push(`${points.length === 0 ? "M" : "L"}${x.toFixed(1)},${yy.toFixed(1)}`);
   }

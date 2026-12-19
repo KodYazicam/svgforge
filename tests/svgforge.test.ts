@@ -19,6 +19,7 @@ import { quote } from "../src/cards/quote.js";
 import { code } from "../src/cards/code.js";
 import { project } from "../src/cards/project.js";
 import { wave } from "../src/cards/wave.js";
+import { steps } from "../src/cards/steps.js";
 import { timeline } from "../src/cards/timeline.js";
 import { contributions, levelColors, randomWeeks } from "../src/cards/contrib.js";
 import { counter } from "../src/cards/counter.js";
@@ -183,6 +184,31 @@ describe("cards", () => {
 
     const items = [{ label: "A", value: 90 }, { label: "B", value: 40 }, { label: "C", value: 70 }];
     expect(radar({ items, levels: Number.NaN })).toBe(radar({ items }));
+  });
+
+  it("keeps extreme finite card numbers finite", () => {
+    const chartSvg = chart({ items: [{ label: "a", value: 1e308 }] });
+    expect(chartSvg).not.toContain("Infinity");
+    expect(chartSvg).not.toContain("NaN");
+    const columnsSvg = columns({ items: [{ label: "a", value: 1e308 }] });
+    expect(columnsSvg).not.toContain("Infinity");
+    expect(columnsSvg).not.toContain("NaN");
+    const sparkSvg = sparkline({ values: [1e308, 1e308] });
+    expect(sparkSvg).not.toContain("NaN");
+    expect(sparkSvg).not.toContain("Infinity");
+    const mixedSvg = sparkline({ values: [-1e308, 1e308] });
+    expect(mixedSvg).not.toContain("NaN");
+    const gaugeSvg = gauge({ value: 1e308 });
+    expect(gaugeSvg).not.toContain("Infinity");
+  });
+
+  it("bounds wave sampling and coerces steps items", () => {
+    const svg = wave({ title: "w", width: 1e9 });
+    expect(svg.length).toBeLessThan(1_000_000);
+    const stepsSvg = steps({ items: [1 as unknown as string, "two"] });
+    expect(stepsSvg).toContain(">1</text>");
+    expect(stepsSvg).toContain("two");
+    expect(() => steps({ items: [{ x: 1 } as unknown as string] })).toThrow(/must be text/);
   });
 });
 

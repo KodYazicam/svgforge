@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, round1, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SparklineOptions extends BaseCardOptions {
   title?: string;
@@ -35,9 +35,17 @@ export function sparkline(options: SparklineOptions): string {
     max += 1;
   }
   const span = max - min;
+  // The ±1 equal-range pad above is lost at huge magnitudes and mixed signs
+  // overflow span to Infinity; normalize on scaled values in those cases.
+  const scale = Math.max(Math.abs(min), Math.abs(max), 1);
+  const scaledSpan = max / scale - min / scale;
+  const normalize = (value: number): number => {
+    if (Number.isFinite(span) && span > 0) return clamp01((value - min) / span);
+    return scaledSpan === 0 ? 0.5 : clamp01((value / scale - min / scale) / scaledSpan);
+  };
   const points = raw.map((value, i) => {
     const x = plotX + (plotW * i) / (raw.length - 1);
-    const y = plotY + plotH - plotH * clamp01((value - min) / span);
+    const y = plotY + plotH - plotH * normalize(value);
     return { x, y, value };
   });
   const gid = svgId(`${options.title ?? "spark"}|${theme.name}`, "spark");
@@ -60,8 +68,8 @@ export function sparkline(options: SparklineOptions): string {
     .join("\n");
   const last = points[points.length - 1];
   const unit = options.unit ?? "";
-  const minLabel = `${Math.round(min * 10) / 10}${unit}`;
-  const maxLabel = `${Math.round(max * 10) / 10}${unit}`;
+  const minLabel = `${round1(min)}${unit}`;
+  const maxLabel = `${round1(max)}${unit}`;
   const inner = `
   <defs>
     <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
