@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.16] - 2026-12-20
+
+### Fixed
+
+- The exported card functions reject a non-numeric corner radius (`NaN`,
+  `Infinity`, a negative number or a string) instead of shipping an invalid
+  `rx`/`ry` attribute (or breaking the XML when the value contains a quote).
+  JSON manifests already reported it as `invalid radius for <card> card`.
+
 ## [2.7.15] - 2026-12-20
 
 ### Fixed
