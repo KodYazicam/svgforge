@@ -107,6 +107,11 @@ export function wrap(
   height: number,
   options: { shadow?: boolean; opacity?: number } = {},
 ): string {
+  // The card functions are exported to library users, who bypass the manifest
+  // sanitizer: a NaN, negative or infinite size ships an unparseable root tag.
+  if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
+    throw new Error(`invalid card size: ${width}x${height} (width and height must be positive finite numbers)`);
+  }
   const filterId = svgId(id, "shadow");
   // Match the element, not the text: escaped card text can contain the
   // literal "feDropShadow" without shipping a filter of its own.

@@ -128,7 +128,15 @@ function sanitizeCardNumbers(card: Card): Card {
   for (const field of NUMERIC_CARD_FIELDS) {
     const raw = out[field];
     if (raw === undefined) continue;
-    const value = Number(raw);
+    // Only numbers and non-empty numeric strings: Number(true) is 1, Number([5])
+    // is 5 and Number(null) is 0, which would silently render a different card
+    // (opacity null makes it invisible) than the schema describes.
+    const value =
+      typeof raw === "number"
+        ? raw
+        : typeof raw === "string" && raw.trim() !== ""
+          ? Number(raw)
+          : Number.NaN;
     const positive = field === "width" || field === "height";
     const max = field === "borderWidth" ? 16 : field === "opacity" ? 1 : undefined;
     // Values above the bound used to be dropped silently downstream
