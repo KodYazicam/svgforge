@@ -22,7 +22,8 @@ export function banner(options: BannerOptions): string {
     if (!Array.isArray(options.gradient) || options.gradient.length !== 2) {
       throw new Error("invalid --gradient (use #rrggbb,#rrggbb)");
     }
-    const [from, to] = options.gradient;
+    const from = textValue(options.gradient[0], "banner gradient color");
+    const to = textValue(options.gradient[1], "banner gradient color");
     if (!isValidColor(from) || !isValidColor(to)) {
       throw new Error("invalid --gradient colors (use #rrggbb,#rrggbb)");
     }

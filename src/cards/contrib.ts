@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, mixHex, seededRandom, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, mixHex, numericValue, seededRandom, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ContributionsOptions extends BaseCardOptions {
   title?: string;
@@ -60,7 +60,7 @@ function normalizeWeeks(weeks: unknown, seed = 1, density = 0.4): number[][] {
     const week = Array.isArray(weeks[w]) ? weeks[w] : [];
     const days: number[] = [];
     for (let d = 0; d < DAYS; d += 1) {
-      const level = Number(week[d]);
+      const level = numericValue(week[d]);
       days.push(Number.isFinite(level) ? Math.max(0, Math.min(4, Math.trunc(level))) : 0);
     }
     out.push(days);

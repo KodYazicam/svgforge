@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, describeValue, escapeXml, fontStack, numericValue, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface DonutItem {
   label: string;
@@ -21,9 +21,9 @@ export function donut(options: DonutOptions): string {
   const unit = textValue(options.unit, "donut unit");
   const items = requiredList<DonutItem>(options.items, "donut items").map((item) => {
     const label = textValue(item?.label, "donut item label");
-    const value = Number(item?.value);
+    const value = numericValue(item?.value);
     if (!Number.isFinite(value) || value < 0) {
-      throw new Error(`donut item "${label}" needs a finite non-negative value, got: ${String(item?.value)}`);
+      throw new Error(`donut item "${label}" needs a finite non-negative value, got: ${describeValue(item?.value)}`);
     }
     return { label, value };
   });

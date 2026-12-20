@@ -27,7 +27,7 @@ export function escapeXml(value: string): string {
  * Show a rejected value without ever throwing: objects become a clipped JSON
  * preview (a circular object falls back to String) instead of "[object Object]".
  */
-function describeValue(value: unknown): string {
+export function describeValue(value: unknown): string {
   let shown: string;
   if (typeof value === "object" && value !== null) {
     try {
@@ -50,6 +50,18 @@ export function textValue(value: unknown, what: string): string {
     throw new TypeError(`${what} must be a finite number, got: ${String(value)}`);
   }
   return String(value);
+}
+
+/**
+ * A numeric card option: a number or a non-empty numeric string. Manifests
+ * are plain JSON, so booleans, arrays, null and objects must not be coerced
+ * (Number(true) is 1, Number([5]) is 5) and a hostile object with a broken
+ * toString must never throw while the caller formats its own error message.
+ */
+export function numericValue(value: unknown): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return Number.NaN;
 }
 
 /**

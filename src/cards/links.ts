@@ -11,10 +11,11 @@ export interface LinksOptions extends BaseCardOptions {
 }
 
 export function assertSafeUrl(url: string): string {
-  if (!/^https?:\/\//i.test(url)) {
-    throw new Error(`links only accept http(s) urls, got: ${url}`);
+  const text = textValue(url, "links item url");
+  if (!/^https?:\/\//i.test(text)) {
+    throw new Error(`links only accept http(s) urls, got: ${text}`);
   }
-  return url;
+  return text;
 }
 
 export function links(options: LinksOptions): string {

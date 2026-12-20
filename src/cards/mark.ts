@@ -21,7 +21,8 @@ export function mark(options: MarkOptions): string {
     if (!Array.isArray(options.gradient) || options.gradient.length !== 2) {
       throw new Error("invalid --gradient (use #rrggbb,#rrggbb)");
     }
-    const [from, to] = options.gradient;
+    const from = textValue(options.gradient[0], "mark gradient color");
+    const to = textValue(options.gradient[1], "mark gradient color");
     if (!isValidColor(from) || !isValidColor(to)) {
       throw new Error("invalid --gradient colors (use #rrggbb,#rrggbb)");
     }

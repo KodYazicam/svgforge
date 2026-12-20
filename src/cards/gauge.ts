@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, round1, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, describeValue, escapeXml, fontStack, numericValue, round1, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface GaugeOptions extends BaseCardOptions {
   title?: string;
@@ -31,8 +31,8 @@ export function gauge(options: GaugeOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const low = options.min === undefined ? 0 : Number(options.min);
-  const high = options.max === undefined ? 100 : Number(options.max);
+  const low = options.min === undefined ? 0 : numericValue(options.min);
+  const high = options.max === undefined ? 100 : numericValue(options.max);
   if (!Number.isFinite(low) || !Number.isFinite(high)) {
     throw new Error("gauge --min and --hi must be numbers");
   }
@@ -42,9 +42,9 @@ export function gauge(options: GaugeOptions): string {
   if (high === low) {
     throw new Error(`gauge --min and --max must differ (both are ${low})`);
   }
-  const raw = typeof options.value === "number" ? options.value : Number(String(options.value).trim().replace(/%$/, ""));
+  const raw = typeof options.value === "string" ? Number(options.value.trim().replace(/%$/, "")) : numericValue(options.value);
   if (!Number.isFinite(raw)) {
-    throw new Error(`gauge value must be a number, got: ${options.value}`);
+    throw new Error(`gauge value must be a number, got: ${describeValue(options.value)}`);
   }
   const fraction = fractionOf(raw, low, high);
   const height = options.height ?? 220;
