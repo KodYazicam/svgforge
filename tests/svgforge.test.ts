@@ -741,6 +741,17 @@ describe("manifest + cli", () => {
     expect(() => banner({ title: "x", height: Number.POSITIVE_INFINITY })).toThrow(/invalid card size/);
   });
 
+  it("rejects invalid corner radii from the exported card functions", () => {
+    for (const radius of [Number.NaN, Number.POSITIVE_INFINITY, -1, "8" as unknown as number, {} as unknown as number]) {
+      expect(() => banner({ title: "x", radius }), String(radius)).toThrow(/invalid card radius/);
+    }
+    // The guard lives in wrap(), so every card is covered, including the ones
+    // that only use radius for some shapes.
+    expect(() => mark({ letter: "K", shape: "square", radius: Number.NaN })).toThrow(/invalid card radius/);
+    expect(banner({ title: "x", radius: 0 })).toContain('rx="0"');
+    expect(banner({ title: "x", radius: 12.5 })).toContain('rx="12.5"');
+  });
+
   it("rejects duplicate output paths", () => {
     expect(() =>
       renderManifest({
