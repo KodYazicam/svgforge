@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.18] - 2026-12-20
+
+### Fixed
+
+- `out` paths that end with a separator (`same.svg/`, `nested/`) are rejected
+  with `refusing directory output path: ... (out must name a file)` instead of
+  writing a file and silently overwriting another card's output. `validate`
+  reports it under `manifest.cards[n].out`, and the published schema rejects it.
+
 ## [2.7.17] - 2026-12-20
 
 ### Fixed
