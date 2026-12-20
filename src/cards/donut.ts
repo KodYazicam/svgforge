@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface DonutItem {
   label: string;
@@ -18,6 +18,7 @@ export function donut(options: DonutOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
+  const unit = textValue(options.unit, "donut unit");
   const items = options.items.map((item) => {
     const value = Number(item.value);
     if (!Number.isFinite(value) || value < 0) {
@@ -45,7 +46,7 @@ export function donut(options: DonutOptions): string {
     .map((item, i) => {
       const y = 86 + i * 30;
       const pct = Math.round(fractionOf(item.value) * 100);
-      const value = `${item.value}${options.unit ?? ""}`;
+      const value = `${item.value}${unit}`;
       return `
   <rect x="${legendX}" y="${y - 10}" width="10" height="10" rx="2" fill="${palette[i % palette.length]}"/>
   <text x="${legendX + 20}" y="${y}" fill="${theme.muted}" font-family="${sans}" font-size="13">${escapeXml(item.label)}</text>

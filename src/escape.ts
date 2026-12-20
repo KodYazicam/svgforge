@@ -1,5 +1,12 @@
+// XML 1.0 allows tab, LF, CR, U+0020–U+D7FF, U+E000–U+FFFD and U+10000–U+10FFFF.
+// JSON strings can carry anything (NUL, other C0 controls, lone surrogates),
+// and one invalid code point makes the whole SVG unparseable, so map them to
+// the replacement character before escaping.
+const XML_INVALID = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
 export function escapeXml(value: string): string {
   return value
+    .replace(XML_INVALID, "\uFFFD")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -86,7 +93,9 @@ export function wrap(
   options: { shadow?: boolean; opacity?: number } = {},
 ): string {
   const filterId = svgId(id, "shadow");
-  const ownShadow = options.shadow && !inner.includes("feDropShadow");
+  // Match the element, not the text: escaped card text can contain the
+  // literal "feDropShadow" without shipping a filter of its own.
+  const ownShadow = options.shadow && !inner.includes("<feDropShadow");
   const defs = ownShadow
     ? `<defs><filter id="${filterId}" x="-8%" y="-8%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.28"/></filter></defs>\n`
     : "";
@@ -464,10 +473,11 @@ export function parsePositiveInt(value: string, flag: string): number {
   return n;
 }
 
-export function parseNonNegativeInt(value: string, flag: string, max = 16): number {
+export function parseNonNegativeInt(value: string, flag: string, max?: number): number {
   const n = Number(value);
-  if (!Number.isFinite(n) || n < 0 || n > max || !Number.isInteger(n)) {
-    throw new Error(`invalid ${flag}: ${value} (use an integer from 0 to ${max})`);
+  if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n) || (max !== undefined && n > max)) {
+    const bound = max === undefined ? "a non-negative integer" : `an integer from 0 to ${max}`;
+    throw new Error(`invalid ${flag}: ${value} (use ${bound})`);
   }
   return n;
 }

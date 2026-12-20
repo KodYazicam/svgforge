@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, extent, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ChartItem {
   label: string;
@@ -18,6 +18,7 @@ export function chart(options: ChartOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const items = options.items;
+  const unit = textValue(options.unit, "chart unit");
   if (items.length === 0) {
     throw new Error("chart needs at least one item (--item Label=Value)");
   }
@@ -31,7 +32,7 @@ export function chart(options: ChartOptions): string {
       const value = Number.isFinite(item.value) ? item.value : 0;
       // Divide first: barWidth * value overflows to Infinity for huge values.
       const filled = Math.min(barWidth, Math.max(2, Math.round(barWidth * (value / max))));
-      const label = `${value}${options.unit ?? ""}`;
+      const label = `${value}${unit}`;
       return `
   <text x="28" y="${y + 14}" fill="${theme.muted}" font-family="${sans}" font-size="13">${escapeXml(item.label)}</text>
   <rect x="150" y="${y + 2}" width="${barWidth}" height="12" rx="6" fill="${theme.bg2}"/>
