@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.14] - 2026-12-20
+
+### Fixed
+
+- Card text errors name the manifest field instead of an internal id:
+  `steps`, `pills`, `callout`, `compare` and `checklist` report
+  `steps title must be text` rather than `id must be text`, and a rejected
+  object is shown as a clipped JSON preview (`got: {"a":1}`) instead of
+  `[object Object]`.
+
+### Docs
+
+- The `terminal`, `links` and `project` commands in `ALL-SVG-FORMS.md` now
+  reproduce the checked-in examples: the terminal title and lines match
+  `examples/demo.json`, `links` passes `--link` (and the flag table documents
+  `--link` instead of the non-existent `--no-link`), and `project` shows
+  32 card types and 22 themes instead of 16.
+
 ## [2.7.13] - 2026-12-20
 
 ### Fixed
