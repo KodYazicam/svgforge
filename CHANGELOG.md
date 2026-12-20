@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.19] - 2026-12-20
+
+### Fixed
+
+- A card `type` that cannot be stringified (e.g. `{"toString": null}`) is
+  reported as `card N has unknown type: ...` (path `manifest.cards[n].type`)
+  instead of crashing with a bare `TypeError: Cannot convert object to
+  primitive value`; the numeric-field error messages use the same safe
+  description.
+- Duplicate `out` detection compares paths case-insensitively and treats `\`
+  as a separator, so `icons\a.svg` vs `icons/a.svg` and `Icon.svg` vs
+  `icon.svg` are rejected instead of silently overwriting each other on
+  Windows or a default macOS volume.
+
 ## [2.7.18] - 2026-12-20
 
 ### Fixed
