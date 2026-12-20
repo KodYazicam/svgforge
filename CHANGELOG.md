@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.17] - 2026-12-20
+
+### Fixed
+
+- `steps` and `pills` reject non-finite list entries (`NaN`, `Infinity`) with
+  `steps item must be a finite number` instead of rendering the literal text
+  (or dropping the entry), and valid falsy scalars (`0`, `false`) are kept
+  instead of being filtered out.
+
 ## [2.7.16] - 2026-12-20
 
 ### Fixed
