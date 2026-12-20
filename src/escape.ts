@@ -131,12 +131,19 @@ export function wrap(
   inner: string,
   width: number,
   height: number,
-  options: { shadow?: boolean; opacity?: number } = {},
+  options: { shadow?: boolean; opacity?: number; radius?: number } = {},
 ): string {
   // The card functions are exported to library users, who bypass the manifest
   // sanitizer: a NaN, negative or infinite size ships an unparseable root tag.
   if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
     throw new Error(`invalid card size: ${width}x${height} (width and height must be positive finite numbers)`);
+  }
+  // Cards interpolate radius into rx/ry before calling wrap(); a NaN, negative
+  // or non-numeric radius ships an invalid attribute (or breaks the XML when it
+  // contains a quote). The manifest sanitizer covers JSON manifests, this
+  // covers direct library calls.
+  if (options.radius !== undefined && (!Number.isFinite(options.radius) || options.radius < 0)) {
+    throw new Error(`invalid card radius: ${String(options.radius)} (radius must be a non-negative finite number)`);
   }
   const filterId = svgId(id, "shadow");
   // Match the element, not the text: escaped card text can contain the
