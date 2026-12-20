@@ -633,6 +633,17 @@ describe("manifest + cli", () => {
     expect(readFileSync(join(dir, "b.svg"), "utf8")).toContain("svgforge");
   });
 
+  it("rejects non-text manifest vars instead of rendering them", () => {
+    const cards = [{ type: "banner" as const, title: "{{x}}" }];
+    for (const x of [{ a: 1 }, [1, 2], [], null, undefined, true, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => renderManifest({ vars: { x } as never, cards })).toThrow(/var "x" must be text or a finite number/);
+    }
+    expect(() => renderManifest({ vars: "ab" as never, cards })).toThrow(/manifest vars must be an object/);
+    expect(() => renderManifest({ vars: [] as never, cards })).toThrow(/manifest vars must be an object/);
+    expect(() => renderManifest({ vars: null as never, cards })).toThrow(/manifest vars must be an object/);
+    expect(renderManifest({ vars: { x: 0 }, cards })[0].svg).toContain(">0</text>");
+  });
+
   it("renderManifest assigns default filenames for every type", () => {
     const out = renderManifest({ cards: [{ type: "banner", title: "x" }] });
     expect(out[0].file).toBe("banner-1.svg");
@@ -985,6 +996,11 @@ describe("manifest + cli", () => {
     expect(() => terminal({ lines: [{ a: 1 } as unknown as string] })).toThrow(/terminal line must be text/);
     expect(() => code({ lines: [{} as unknown as string] })).toThrow(/code line must be text/);
     expect(() => pills({ tags: [{} as unknown as string] })).toThrow(/pills tag must be text/);
+    // Holes and non-finite numbers are not text either.
+    expect(() => terminal({ lines: [undefined as unknown as string] })).toThrow(/terminal line must be text/);
+    expect(() => terminal({ lines: [Number.NaN as unknown as string] })).toThrow(/terminal line must be a finite number/);
+    expect(() => code({ lines: [undefined as unknown as string] })).toThrow(/code line must be text/);
+    expect(() => code({ lines: [Number.POSITIVE_INFINITY as unknown as string] })).toThrow(/code line must be a finite number/);
     // Numbers are coerced to text, like steps does.
     expect(terminal({ lines: [42 as unknown as string] })).toContain(">42</text>");
     // Tiny widths and long labels never emit a negative element width.

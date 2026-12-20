@@ -24,6 +24,15 @@ export function textValue(value: unknown, what: string): string {
   return String(value);
 }
 
+/**
+ * Text for a list entry. Unlike textValue, a missing entry is an error: a
+ * hole in a lines array must not render the string "undefined".
+ */
+export function textEntry(value: unknown, what: string): string {
+  if (value === null || value === undefined) throw new TypeError(`${what} must be text, got: ${String(value)}`);
+  return textValue(value, what);
+}
+
 export function svgId(seed: string, suffix = "g"): string {
   const safe = seed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "card";
   let hash = 0;
