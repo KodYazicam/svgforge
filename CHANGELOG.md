@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.12] - 2026-12-20
+
+### Fixed
+
+- `out` path confinement is enforced consistently on every platform:
+  Windows drive-relative (`C:icon.svg`) and UNC/rooted (`\\server\share`,
+  `\icon.svg`) paths are rejected, the containment checks use
+  platform-aware `isAbsolute()`, and `validate` no longer accepts `.`/`./`
+  (which resolves to the output directory) when `render` refuses it.
+- Manifest numeric fields (`width`, `height`, `radius`, `borderWidth`,
+  `opacity`) accept only numbers and non-empty numeric strings. Booleans,
+  arrays, objects and `null` fail with the field name instead of coercing
+  (`opacity: null` used to render an invisible card).
+- The exported card functions reject a non-finite or non-positive card size
+  instead of emitting `width="NaN"`, a negative width or `height="Infinity"`.
+
 ## [2.7.11] - 2026-12-20
 
 ### Fixed
