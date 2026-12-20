@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, symlinkSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -789,10 +789,10 @@ describe("manifest + cli", () => {
         /duplicate output path/,
       ],
       ["unknown type", { cards: [{ type: "nope" }] }, /card 1 has unknown type: nope/],
-      ["unknown manifest theme", { theme: "nope", cards: [{ type: "banner" }] }, /unknown theme "nope"/],
+      ["unknown manifest theme", { theme: "nope", cards: [{ type: "banner", title: "x" }] }, /unknown theme "nope"/],
       [
         "unknown card theme",
-        { cards: [{ type: "banner", theme: "nope" }] },
+        { cards: [{ type: "banner", title: "x", theme: "nope" }] },
         /cards\[0\]\.theme: unknown theme "nope"/,
       ],
     ];
@@ -805,6 +805,36 @@ describe("manifest + cli", () => {
       }
       expect(existsSync(join(dir, "same.svg"))).toBe(false);
     } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("rejects cards that would fail to render", () => {
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-validate-"));
+    const manifest = join(dir, "m.json");
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      writeFileSync(
+        manifest,
+        JSON.stringify({ cards: [{ type: "donut" }, { type: "stats", items: "nope" }, { type: "banner", title: "ok" }] }),
+      );
+      expect(run(["validate", manifest])).toBe(1);
+      expect(error.mock.calls.at(-1)?.join(" ")).toMatch(/manifest\.cards\[0\]: .*donut/);
+
+      log.mockClear();
+      expect(run(["validate", "--json", manifest])).toBe(1);
+      const report = JSON.parse(String(log.mock.calls[0][0])) as {
+        ok: boolean;
+        errors: Array<{ path: string; message: string }>;
+      };
+      expect(report.ok).toBe(false);
+      expect(report.errors.map((issue) => issue.path)).toEqual(["manifest.cards[0]", "manifest.cards[1]"]);
+      expect(report.errors[0].message).toMatch(/donut/);
+      expect(report.errors[1].message).toMatch(/stats/);
+      expect(readdirSync(dir)).toEqual(["m.json"]);
+    } finally {
+      log.mockRestore();
       error.mockRestore();
     }
   });
