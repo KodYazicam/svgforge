@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.8] - 2026-12-20
+
+### Fixed
+
+- Manifest `vars` must be an object of text or finite numbers. Object,
+  array, boolean, null, `NaN` and `Infinity` values were interpolated with
+  `String()` and rendered `[object Object]`, `true`, `null`, `NaN` or
+  nothing, even though the JSON schema already forbids them (`render` and
+  `preview` do not run the schema).
+- `terminal` and `code` reject a missing line entry or a non-finite number
+  instead of rendering the literal text `undefined`/`NaN`/`Infinity`.
+
 ## [2.7.7] - 2026-12-19
 
 ### Fixed
