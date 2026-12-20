@@ -42,6 +42,7 @@ import { loadSchema, clearSchemaCache, schemaCacheSize, SCHEMA_CACHE_LIMIT } fro
 import { run } from "../src/cli.js";
 import { invokedDirectly } from "../src/main.js";
 import { createPreviewServer, isLoopbackAddress } from "../src/preview.js";
+import { inspectManifest } from "../src/validate.js";
 
 describe("cards", () => {
   it("escapes XML in titles", () => {
@@ -381,6 +382,8 @@ describe("manifest schema", () => {
     const out = new RegExp(schema.$defs.outPath.pattern);
     expect(out.test("banner.svg")).toBe(true);
     expect(out.test("nested/hero.svg")).toBe(true);
+    expect(out.test("nested/hero.svg/")).toBe(false);
+    expect(out.test("nested/")).toBe(false);
     expect(out.test("../evil.svg")).toBe(false);
     expect(out.test("nested/../evil.svg")).toBe(false);
     expect(out.test("/etc/passwd.svg")).toBe(false);
@@ -700,6 +703,24 @@ describe("manifest + cli", () => {
     expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out: unc }] })).toThrow(/absolute/);
     expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out: "." }] })).toThrow(/traversal/);
     expect(() => safeOutputPath("/tmp/out", "./")).toThrow(/traversal/);
+    expect(() => safeOutputPath("/tmp/out", "nested/")).toThrow(/directory/);
+    expect(() => safeOutputPath("/tmp/out", "nested\\")).toThrow(/directory/);
+  });
+
+  it("rejects a directory out instead of overwriting another card", () => {
+    expect(() =>
+      renderManifest({
+        cards: [
+          { type: "banner", title: "a", out: "same.svg" },
+          { type: "badge", label: "b", value: "c", out: "same.svg/" },
+        ],
+      }),
+    ).toThrow(/directory output path: same\.svg\/ \(out must name a file\)/);
+    const report = inspectManifest({ cards: [{ type: "banner", title: "a", out: "nested/" }] });
+    expect(report.ok).toBe(false);
+    expect(report.errors).toEqual([
+      { path: "manifest.cards[0].out", message: "refusing directory output path: nested/ (out must name a file)" },
+    ]);
   });
 
   it.skipIf(process.platform === "win32")("rejects output paths that escape through a symlink", () => {
