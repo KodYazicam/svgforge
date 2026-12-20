@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, isValidColor, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, isValidColor, sliceChars, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface MarkOptions extends BaseCardOptions {
   letter: string;
@@ -10,7 +10,7 @@ export function mark(options: MarkOptions): string {
   const theme = cardTheme(options);
   const size = options.width ?? 160;
   const sans = fontStack(options.font, "sans");
-  const letter = (options.letter ?? "").trim().slice(0, 3);
+  const letter = sliceChars((options.letter ?? "").trim(), 3);
   if (!letter) {
     throw new Error("mark needs a letter (--letter K)");
   }

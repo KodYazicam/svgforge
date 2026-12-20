@@ -545,26 +545,33 @@ export function scaleSvg(svg: string, factor: number): string {
   return svg.slice(0, start) + scaled + svg.slice(end);
 }
 
+/**
+ * Slice text by code point, not UTF-16 code unit: slicing an emoji between its
+ * surrogates leaves a lone surrogate that escapeXml must turn into U+FFFD.
+ */
+export function sliceChars(text: string, maxChars: number): string {
+  const chars = Array.from(text);
+  return chars.length <= maxChars ? text : chars.slice(0, maxChars).join("");
+}
+
 export function wrapLines(text: string, maxChars: number): string[] {
   if (maxChars < 4) maxChars = 4;
   const out: string[] = [];
   for (const paragraph of text.split(/\n/)) {
     let current = "";
     for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const chunks: string[] = [];
-      let rest = word;
-      while (rest.length > maxChars) {
-        chunks.push(rest.slice(0, maxChars));
-        rest = rest.slice(maxChars);
-      }
-      if (chunks.length) {
+      const chars = Array.from(word);
+      if (chars.length > maxChars) {
         if (current) out.push(current);
-        for (const chunk of chunks) out.push(chunk);
-        current = rest;
+        let start = 0;
+        for (; start + maxChars < chars.length; start += maxChars) {
+          out.push(chars.slice(start, start + maxChars).join(""));
+        }
+        current = chars.slice(start).join("");
         continue;
       }
       if (!current) current = word;
-      else if (`${current} ${word}`.length <= maxChars) current += ` ${word}`;
+      else if (Array.from(`${current} ${word}`).length <= maxChars) current += ` ${word}`;
       else {
         out.push(current);
         current = word;

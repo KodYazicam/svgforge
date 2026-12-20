@@ -130,9 +130,13 @@ function sanitizeCardNumbers(card: Card): Card {
     if (raw === undefined) continue;
     const value = Number(raw);
     const positive = field === "width" || field === "height";
-    if (!Number.isFinite(value) || value < 0 || (positive && value === 0)) {
+    const max = field === "borderWidth" ? 16 : field === "opacity" ? 1 : undefined;
+    // Values above the bound used to be dropped silently downstream
+    // (borderAttr ignores > 16, wrap ignores opacity >= 1), so reject them here.
+    if (!Number.isFinite(value) || value < 0 || (positive && value === 0) || (max !== undefined && value > max)) {
+      const range = positive ? "a positive number" : max !== undefined ? `a number from 0 to ${max}` : "a non-negative number";
       throw new Error(
-        `invalid ${field} for ${String(card.type)} card: ${JSON.stringify(raw)} (use a ${positive ? "positive" : "non-negative"} number)`,
+        `invalid ${field} for ${String(card.type)} card: ${JSON.stringify(raw)} (use ${range})`,
       );
     }
     out[field] = value;

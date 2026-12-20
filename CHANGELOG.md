@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.10] - 2026-12-20
+
+### Fixed
+
+- Text wrapping and truncation count and slice by code point instead of
+  UTF-16 code unit, so an emoji is no longer cut into a lone surrogate and
+  rendered as U+FFFD in `wrapLines` output (`quote`, `project` descriptions),
+  `mark` letters, `social` initials and `profile` avatars.
+- Manifest `opacity` above 1 and `borderWidth` above 16 are rejected with the
+  field name instead of being silently ignored at render time (`wrap` drops
+  opacity >= 1, `borderAttr` drops widths > 16). The schema now caps
+  `borderWidth` at 16 like the CLI, and `opacity` keeps its `maximum: 1`.
+
 ## [2.7.9] - 2026-12-20
 
 ### Fixed
