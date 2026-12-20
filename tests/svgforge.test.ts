@@ -701,9 +701,26 @@ describe("manifest + cli", () => {
     expect(() => renderManifest({ cards: [{ type: "banner", title: "x", height: Number.NaN }] })).toThrow(
       /invalid height/,
     );
+    for (const width of [true, [5], null, {}]) {
+      expect(() => renderCard({ type: "banner", title: "x", width } as unknown as Card)).toThrow(
+        /invalid width for banner card/,
+      );
+    }
+    expect(() => renderCard({ type: "banner", title: "x", opacity: null } as unknown as Card)).toThrow(
+      /invalid opacity for banner card/,
+    );
+    expect(() => renderCard({ type: "banner", title: "x", radius: "" } as unknown as Card)).toThrow(
+      /invalid radius for banner card/,
+    );
     const coerced = renderCard({ type: "banner", title: "x", width: "120" } as unknown as Card);
     expect(coerced).toContain('width="120"');
     expect(coerced).not.toContain("onload");
+  });
+
+  it("rejects invalid card sizes from the exported card functions", () => {
+    expect(() => banner({ title: "x", width: Number.NaN })).toThrow(/invalid card size/);
+    expect(() => banner({ title: "x", width: -5 })).toThrow(/invalid card size/);
+    expect(() => banner({ title: "x", height: Number.POSITIVE_INFINITY })).toThrow(/invalid card size/);
   });
 
   it("rejects duplicate output paths", () => {
