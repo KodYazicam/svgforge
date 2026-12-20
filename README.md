@@ -333,7 +333,7 @@ svgforge validate svgforge.json
 # outputs: banner.svg, stats.svg
 ```
 
-It runs the published JSON schema (unknown keys, wrong types, invalid colors, unsafe `out`), the same path and duplicate-output checks as `render`, plus unknown card types and themes.
+It runs the published JSON schema (unknown keys, wrong types, invalid colors, unsafe `out`), the same path and duplicate-output checks as `render`, unknown card types and themes, and a dry-run of every card in memory. A manifest that passes `validate` is one that `render` can write; nothing is written by the check itself.
 
 For CI, `--json` prints one object on stdout (`ok`, `cards`, `types`, `outputs`, `errors[]`) and keeps diagnostics out of stdout. Each error has a `path` and `message`; the exit code is still 1 when `ok` is false:
 

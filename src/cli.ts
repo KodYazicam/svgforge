@@ -73,7 +73,7 @@ Preview:
 
 Validate:
   svgforge validate manifest.json [--json]
-      schema, paths, duplicate outputs, types, themes; never writes files
+      schema, paths, duplicate outputs, types, themes, card options; never writes files
   svgforge validate --json -     read the manifest from stdin, print one JSON object
       ({ ok, cards, types, outputs, errors: [{ path, message }] })
 

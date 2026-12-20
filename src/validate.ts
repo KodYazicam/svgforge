@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { THEMES } from "./escape.js";
-import { ManifestError, prepareManifest, type Manifest, type PreparedCard } from "./render.js";
+import { ManifestError, prepareManifest, renderCard, type Manifest, type PreparedCard } from "./render.js";
 import { loadSchema, type JsonSchema } from "./schema.js";
 
 export interface ValidationIssue {
@@ -131,9 +131,10 @@ function report(prepared: PreparedCard[], errors: ValidationIssue[]): Validation
 }
 
 /**
- * Check a manifest against the published JSON schema, then reuse the same
- * path/type/duplicate checks as `renderManifest`. Never throws for manifest
- * problems; returns structured issues instead. Writes nothing.
+ * Check a manifest against the published JSON schema, reuse the same
+ * path/type/duplicate checks as `renderManifest`, then dry-run every card in
+ * memory. Never throws for manifest problems; returns structured issues
+ * instead. Writes nothing.
  */
 export function inspectManifest(manifest: Manifest): ValidationReport {
   let prepared: PreparedCard[];
@@ -160,6 +161,16 @@ export function inspectManifest(manifest: Manifest): ValidationReport {
     const theme = card.resolved.theme;
     if (theme !== undefined && !Object.hasOwn(THEMES, theme)) {
       errors.push({ path: `manifest.cards[${index}].theme`, message: `unknown theme "${theme}" (see \`svgforge themes\`)` });
+    }
+  });
+  // Dry-run every card: the schema leaves card-specific options open, so a
+  // manifest can pass the checks above and still make `render` throw. Render
+  // in memory (no writes) and report the failure under the card's path.
+  prepared.forEach((card, index) => {
+    try {
+      renderCard(card.resolved, manifest.theme);
+    } catch (error) {
+      errors.push({ path: `manifest.cards[${index}]`, message: (error as Error).message });
     }
   });
   return report(prepared, errors);
