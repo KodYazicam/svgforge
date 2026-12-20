@@ -1,5 +1,5 @@
 import { existsSync, realpathSync } from "node:fs";
-import { basename, dirname, join, posix, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import { banner, type BannerOptions } from "./cards/banner.js";
 import { stats, type StatsOptions } from "./cards/stats.js";
 import { skills, type SkillsOptions } from "./cards/skills.js";
@@ -259,21 +259,45 @@ function realpathLoose(path: string): string {
   }
 }
 
-export function safeOutputPath(baseDir: string, file: string): string {
-  if (!file || file.includes("\0") || posix.isAbsolute(file) || file.startsWith("/") || /^[A-Za-z]:[\\/]/.test(file)) {
-    throw new Error(`refusing absolute output path: ${file}`);
+/**
+ * Pure-path checks shared by `prepareManifest` and `safeOutputPath` so that
+ * `validate` and `render` agree on what may be written.
+ *
+ * A POSIX absolute check misses Windows drive-relative (`C:icon.svg`) and
+ * UNC/rooted (`\\server\share`, `\icon.svg`) paths, which resolve outside the
+ * output directory on Windows. They are rejected on every platform so a
+ * manifest validated on one OS cannot escape on another.
+ */
+function outputPathProblem(file: string): "absolute" | "traversal" | undefined {
+  if (!file || file.includes("\0") || posix.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.startsWith("\\")) {
+    return "absolute";
   }
+  if (file.includes("..")) return "traversal";
+  // "." and "./" resolve to the output directory itself, which is not a file.
+  if (!posix.relative("/__svgforge_out__", posix.resolve("/__svgforge_out__", file))) return "traversal";
+  return undefined;
+}
+
+function outputPathError(file: string, problem: "absolute" | "traversal"): Error {
+  return problem === "absolute"
+    ? new Error(`refusing absolute output path: ${file}`)
+    : new Error(`refusing path traversal in out: ${file}`);
+}
+
+export function safeOutputPath(baseDir: string, file: string): string {
+  const problem = outputPathProblem(file);
+  if (problem) throw outputPathError(file, problem);
   const base = resolve(baseDir);
   const target = resolve(base, file);
   const rel = relative(base, target);
-  if (!rel || rel.startsWith("..") || rel.split(sep).includes("..")) {
+  if (!rel || rel.startsWith("..") || rel.split(sep).includes("..") || isAbsolute(rel)) {
     throw new Error(`refusing path traversal in out: ${file}`);
   }
   // A symlink inside base can still point outside it, so check the real paths.
   const realBase = realpathLoose(base);
   const realTarget = realpathLoose(target);
   const realRel = relative(realBase, realTarget);
-  if (!realRel || realRel.startsWith("..") || realRel.split(sep).includes("..") || posix.isAbsolute(realRel)) {
+  if (!realRel || realRel.startsWith("..") || realRel.split(sep).includes("..") || isAbsolute(realRel)) {
     throw new Error(`refusing symlink escape in out: ${file}`);
   }
   return target;
@@ -337,8 +361,9 @@ export function prepareManifest(manifest: Manifest): PreparedCard[] {
       throw new ManifestError(`card ${index + 1} has unknown type: ${String(type)}`, `manifest.cards[${index}].type`);
     }
     const file = substituteString(card.out ?? `${card.type}-${index + 1}.svg`, manifest.vars ?? {});
-    if (file.includes("..") || posix.isAbsolute(file) || file.startsWith("/") || /^[A-Za-z]:[\\/]/.test(file)) {
-      throw new ManifestError(`refusing path traversal in out: ${file}`, `manifest.cards[${index}].out`);
+    const problem = outputPathProblem(file);
+    if (problem) {
+      throw new ManifestError(outputPathError(file, problem).message, `manifest.cards[${index}].out`);
     }
     return { resolved, file, type: String(type) };
   });
