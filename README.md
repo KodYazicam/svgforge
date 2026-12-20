@@ -346,7 +346,7 @@ Both `validate` and `render` accept `-` instead of a manifest path to read from 
 
 Per-card `theme` overrides the manifest default. If `out` is omitted, files are `banner-1.svg`, `stats-2.svg`, …
 
-Two cards may not write the same file: `render` fails with `duplicate output path "name.svg" (cards 1 and 2)` before writing anything. Paths are normalized before comparison, so `a.svg` and `./a.svg` are the same target.
+Two cards may not write the same file: `render` fails with `duplicate output path "name.svg" (cards 1 and 2)` before writing anything. Paths are normalized before comparison, so `a.svg` and `./a.svg` are the same target; comparison is also case-insensitive and treats `\` as a separator, because `Icon.svg`/`icon.svg` and `icons\a.svg`/`icons/a.svg` name the same file on Windows and on default macOS volumes.
 
 ## Path confinement
 

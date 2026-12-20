@@ -804,6 +804,49 @@ describe("manifest + cli", () => {
     ).toHaveLength(2);
   });
 
+  it("rejects output paths that collide on Windows or case-insensitive volumes", () => {
+    expect(() =>
+      renderManifest({
+        cards: [
+          { type: "banner", title: "a", out: "icons/a.svg" },
+          { type: "badge", label: "b", value: "c", out: "icons\\a.svg" },
+        ],
+      }),
+    ).toThrow(/duplicate output path/);
+    expect(() =>
+      renderManifest({
+        cards: [
+          { type: "banner", title: "a", out: "Icon.svg" },
+          { type: "badge", label: "b", value: "c", out: "icon.svg" },
+        ],
+      }),
+    ).toThrow(/duplicate output path/);
+    // Distinct directories stay distinct.
+    expect(
+      renderManifest({
+        cards: [
+          { type: "banner", title: "a", out: "first/one.svg" },
+          { type: "badge", label: "b", value: "c", out: "second/one.svg" },
+        ],
+      }),
+    ).toHaveLength(2);
+  });
+
+  it("reports unstringifiable manifest values instead of crashing", () => {
+    const hostile = { toString: null, valueOf: null };
+    expect(() => renderCard({ type: hostile } as unknown as Card)).toThrow(/unknown card type/);
+    expect(() => renderManifest({ cards: [{ type: hostile } as unknown as Card] })).toThrow(
+      /card 1 has unknown type/,
+    );
+    const report = inspectManifest({ cards: [{ type: hostile } as unknown as Card] });
+    expect(report.ok).toBe(false);
+    expect(report.errors[0]?.path).toBe("manifest.cards[0].type");
+    // A numeric-field error still names the card instead of throwing first.
+    expect(() => renderCard({ type: hostile, width: "wide" } as unknown as Card)).toThrow(
+      /invalid width for .* card/,
+    );
+  });
+
   it("writes no files when render finds a duplicate output path", () => {
     const dir = mkdtempSync(join(tmpdir(), "svgforge-"));
     const manifest = join(dir, "m.json");
