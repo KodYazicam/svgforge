@@ -14,7 +14,7 @@ export function checklist(options: ChecklistOptions): string {
     .map((item) => ({ text: textValue(item?.text, "checklist item text"), done: Boolean(item?.done) }))
     .filter((item) => item.text);
   if (items.length === 0) throw new Error("checklist needs --item text or --item done:text");
-  const gid = svgId(options.title ?? "check", "check");
+  const gid = svgId(options.title ?? "check", "check", "checklist title");
   const height = options.height ?? 64 + items.length * 36;
   const rows = items
     .map((item, i) => {

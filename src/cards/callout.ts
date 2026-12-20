@@ -14,7 +14,7 @@ export function callout(options: CalloutOptions): string {
   const tone = options.tone ?? "info";
   const text = requiredText(options.text, "callout text");
   const mark = tone === "warn" ? "!" : tone === "tip" ? "*" : "i";
-  const gid = svgId(options.title ?? text.slice(0, 12), "callout");
+  const gid = svgId(options.title ?? text.slice(0, 12), "callout", "callout title");
   const height = options.height ?? 120;
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>

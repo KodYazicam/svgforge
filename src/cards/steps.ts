@@ -15,7 +15,7 @@ export function steps(options: StepsOptions): string {
     return String(item);
   });
   if (items.length === 0) throw new Error("steps needs --item text (repeat)");
-  const gid = svgId(options.title ?? "steps", "steps");
+  const gid = svgId(options.title ?? "steps", "steps", "steps title");
   const row = 52;
   const height = options.height ?? 64 + items.length * row;
   const body = items

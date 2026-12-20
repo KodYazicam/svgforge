@@ -15,7 +15,7 @@ export function pills(options: PillsOptions): string {
     return String(tag);
   });
   if (tags.length === 0) throw new Error("pills needs --tag text (repeat)");
-  const gid = svgId(options.title ?? "pills", "pills");
+  const gid = svgId(options.title ?? "pills", "pills", "pills title");
   let x = 28;
   let y = 64;
   const rowH = 36;

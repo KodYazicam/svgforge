@@ -24,7 +24,7 @@ export function compare(options: CompareOptions): string {
   // The headers are optional in a manifest; the CLI defaults them to A and B.
   const leftTitle = text(options.left, "A");
   const rightTitle = text(options.right, "B");
-  const gid = svgId(options.title ?? "compare", "cmp");
+  const gid = svgId(options.title ?? "compare", "cmp", "compare title");
   const height = options.height ?? 88 + items.length * 36;
   const mid = Math.round(width * 0.42);
   const rightX = Math.round(width * 0.72);

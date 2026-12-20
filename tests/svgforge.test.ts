@@ -30,6 +30,8 @@ import { columns } from "../src/cards/columns.js";
 import { figure } from "../src/cards/figure.js";
 import { mark } from "../src/cards/mark.js";
 import { pills } from "../src/cards/pills.js";
+import { callout } from "../src/cards/callout.js";
+import { checklist } from "../src/cards/checklist.js";
 import { profile } from "../src/cards/profile.js";
 import { social } from "../src/cards/social.js";
 import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
@@ -1201,6 +1203,18 @@ describe("manifest + cli", () => {
     // A huge width must not overflow the smooth path midpoint to Infinity.
     const huge = sparkline({ values: [4, 9, 6], width: Number.MAX_VALUE, smooth: true });
     expect(huge).not.toMatch(/NaN|Infinity/);
+  });
+
+  it("names the field a derived id was seeded from", () => {
+    // The gradient/filter id is internal: a bad title must be reported as
+    // "title", not as an "id" that does not exist in the manifest.
+    expect(() => steps({ items: ["a"], title: {} as unknown as string })).toThrow(/steps title must be text, got: \{\}/);
+    expect(() => pills({ tags: ["a"], title: {} as unknown as string })).toThrow(/pills title must be text/);
+    expect(() => callout({ text: "x", title: {} as unknown as string })).toThrow(/callout title must be text/);
+    expect(() => compare({ items: [{ label: "x", left: "1", right: "2" }], title: {} as unknown as string })).toThrow(/compare title must be text/);
+    expect(() => checklist({ items: [{ text: "a" }], title: {} as unknown as string })).toThrow(/checklist title must be text/);
+    // Rejected objects are shown as a JSON preview, not "[object Object]".
+    expect(() => escapeXml({ a: 1 } as unknown as string)).toThrow(/got: \{"a":1\}/);
   });
 
   it("keeps SVG text well-formed and unit values textual", () => {
