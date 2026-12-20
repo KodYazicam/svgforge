@@ -242,6 +242,9 @@ describe("cards", () => {
     const stepsSvg = steps({ items: [1 as unknown as string, "two"] });
     expect(stepsSvg).toContain(">1</text>");
     expect(stepsSvg).toContain("two");
+    // Falsy scalars are text too; non-finite numbers are not.
+    expect(steps({ items: [0 as unknown as string] })).toContain(">0</text>");
+    expect(() => steps({ items: [Number.POSITIVE_INFINITY as unknown as string] })).toThrow(/steps item must be a finite number/);
     expect(() => steps({ items: [{ x: 1 } as unknown as string] })).toThrow(/must be text/);
   });
 
@@ -1107,6 +1110,8 @@ describe("manifest + cli", () => {
     expect(() => terminal({ lines: [{ a: 1 } as unknown as string] })).toThrow(/terminal line must be text/);
     expect(() => code({ lines: [{} as unknown as string] })).toThrow(/code line must be text/);
     expect(() => pills({ tags: [{} as unknown as string] })).toThrow(/pills tag must be text/);
+    expect(pills({ tags: [0 as unknown as string] })).toContain(">0</text>");
+    expect(() => pills({ tags: [Number.NaN as unknown as string] })).toThrow(/pills tag must be a finite number/);
     // Holes and non-finite numbers are not text either.
     expect(() => terminal({ lines: [undefined as unknown as string] })).toThrow(/terminal line must be text/);
     expect(() => terminal({ lines: [Number.NaN as unknown as string] })).toThrow(/terminal line must be a finite number/);

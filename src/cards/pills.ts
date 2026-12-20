@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface PillsOptions extends BaseCardOptions {
   title?: string;
@@ -10,10 +10,11 @@ export function pills(options: PillsOptions): string {
   const width = options.width ?? 640;
   const radius = options.radius ?? 16;
   const sans = fontStack(options.font, "sans");
-  const tags = requiredList(options.tags, "pills tags").filter(Boolean).map((tag) => {
-    if (typeof tag === "object") throw new Error(`pills tag must be text, got: ${JSON.stringify(tag)}`);
-    return String(tag);
-  });
+  // textValue rejects non-finite numbers and objects but keeps every scalar,
+  // so a valid falsy entry (0, false) is not silently dropped by filter(Boolean).
+  const tags = requiredList(options.tags, "pills tags")
+    .map((tag) => textValue(tag, "pills tag"))
+    .filter((tag) => tag !== "");
   if (tags.length === 0) throw new Error("pills needs --tag text (repeat)");
   const gid = svgId(options.title ?? "pills", "pills", "pills title");
   let x = 28;
