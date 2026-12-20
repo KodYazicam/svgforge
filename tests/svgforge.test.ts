@@ -277,6 +277,22 @@ describe("cards", () => {
     expect(extent(big)).toEqual({ min: -100_000, max: 99_999 });
     expect(extent([])).toEqual({ min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY });
   });
+
+  it("wraps project tags inside the card", () => {
+    const tags = Array.from({ length: 20 }, (_, i) => `tag-${i}`);
+    const svg = project({ name: "p", tags });
+    const pills = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="24" rx="12"/g)].map((match) => ({
+      x: Number(match[1]),
+      y: Number(match[2]),
+      width: Number(match[3]),
+    }));
+    expect(pills).toHaveLength(tags.length);
+    for (const pill of pills) expect(pill.x + pill.width).toBeLessThanOrEqual(640 - 28);
+    expect(new Set(pills.map((pill) => pill.y)).size).toBeGreaterThan(1);
+    // The card grows with the extra rows instead of clipping them.
+    const single = project({ name: "p", tags: ["tag-0"] });
+    expect(Number(/height="(\d+)"/.exec(svg)?.[1])).toBeGreaterThan(Number(/height="(\d+)"/.exec(single)?.[1]));
+  });
 });
 
 function themeAccent2(): string {

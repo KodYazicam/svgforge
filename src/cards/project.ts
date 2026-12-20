@@ -51,17 +51,25 @@ export function project(options: ProjectOptions): string {
   let tagRows = "";
   if (tags.length > 0) {
     const tagsTop = end + 18;
+    const rowHeight = 34;
     let x = 28;
+    let rowY = tagsTop;
     tagRows = tags
       .map((tag) => {
         const pillWidth = Math.max(44, Math.ceil(tag.length * 7.6) + 26);
-        const pill = `  <rect x="${x}" y="${tagsTop}" width="${pillWidth}" height="24" rx="12" fill="${theme.bg2}" stroke="${theme.line}"/>
-  <text x="${x + pillWidth / 2}" y="${tagsTop + 16}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="11">${escapeXml(tag)}</text>`;
+        // Wrap like the pills card: a long stack of tags must stay inside the
+        // card instead of running past its right edge.
+        if (x > 28 && x + pillWidth > width - 28) {
+          x = 28;
+          rowY += rowHeight;
+        }
+        const pill = `  <rect x="${x}" y="${rowY}" width="${pillWidth}" height="24" rx="12" fill="${theme.bg2}" stroke="${theme.line}"/>
+  <text x="${x + pillWidth / 2}" y="${rowY + 16}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="11">${escapeXml(tag)}</text>`;
         x += pillWidth + 10;
         return pill;
       })
       .join("\n");
-    end = tagsTop + 24 + 8;
+    end = rowY + 24 + 8;
   }
   const height = options.height ?? end + 20;
   const host = options.host
