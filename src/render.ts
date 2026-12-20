@@ -276,20 +276,25 @@ function realpathLoose(path: string): string {
  * output directory on Windows. They are rejected on every platform so a
  * manifest validated on one OS cannot escape on another.
  */
-function outputPathProblem(file: string): "absolute" | "traversal" | undefined {
+type OutputPathProblem = "absolute" | "directory" | "traversal";
+
+function outputPathProblem(file: string): OutputPathProblem | undefined {
   if (!file || file.includes("\0") || posix.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.startsWith("\\")) {
     return "absolute";
   }
   if (file.includes("..")) return "traversal";
   // "." and "./" resolve to the output directory itself, which is not a file.
   if (!posix.relative("/__svgforge_out__", posix.resolve("/__svgforge_out__", file))) return "traversal";
+  // A trailing separator names a directory. resolve() strips it, so "x.svg/"
+  // would write the file "x.svg" and silently overwrite another card's output.
+  if (/[\\/]$/.test(file)) return "directory";
   return undefined;
 }
 
-function outputPathError(file: string, problem: "absolute" | "traversal"): Error {
-  return problem === "absolute"
-    ? new Error(`refusing absolute output path: ${file}`)
-    : new Error(`refusing path traversal in out: ${file}`);
+function outputPathError(file: string, problem: OutputPathProblem): Error {
+  if (problem === "absolute") return new Error(`refusing absolute output path: ${file}`);
+  if (problem === "directory") return new Error(`refusing directory output path: ${file} (out must name a file)`);
+  return new Error(`refusing path traversal in out: ${file}`);
 }
 
 export function safeOutputPath(baseDir: string, file: string): string {
