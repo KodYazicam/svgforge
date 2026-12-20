@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.11] - 2026-12-20
+
+### Fixed
+
+- `validate` now dry-runs every card in memory after the schema, path, type
+  and theme checks, so a manifest that would make `render` throw is reported
+  as invalid (`manifest.cards[i]: ...`) in both the text and `--json` output
+  instead of passing CI.
+- Missing required card options are reported by name, e.g.
+  `banner title is required` or `donut items must be an array`, instead of a
+  bare `Cannot read properties of undefined`.
+
 ## [2.7.10] - 2026-12-20
 
 ### Fixed
