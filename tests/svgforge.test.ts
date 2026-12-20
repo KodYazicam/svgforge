@@ -31,10 +31,11 @@ import { figure } from "../src/cards/figure.js";
 import { mark } from "../src/cards/mark.js";
 import { pills } from "../src/cards/pills.js";
 import { profile } from "../src/cards/profile.js";
+import { social } from "../src/cards/social.js";
 import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
 import { rating } from "../src/cards/rating.js";
 import { compare } from "../src/cards/compare.js";
-import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, extent, wrapLines, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
+import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, extent, wrapLines, sliceChars, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
 import { loadSchema, clearSchemaCache, schemaCacheSize, SCHEMA_CACHE_LIMIT } from "../src/schema.js";
 import { run } from "../src/cli.js";
 import { invokedDirectly } from "../src/main.js";
@@ -460,6 +461,16 @@ describe("themes and overrides", () => {
   it("wraps long text", () => {
     expect(wrapLines("aaa bbb ccc", 7)).toEqual(["aaa bbb", "ccc"]);
     expect(wrapLines("abcdefghijkl", 5)).toEqual(["abcde", "fghij", "kl"]);
+  });
+
+  it("wraps and slices by code point so emoji stay whole", () => {
+    const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+    const wrapped = wrapLines("😀".repeat(9), 4);
+    expect(wrapped).toEqual(["😀😀😀😀", "😀😀😀😀", "😀"]);
+    expect(wrapped.some((line) => lone.test(line))).toBe(false);
+    expect(wrapLines("aaa 😀😀😀 bbb", 7)).toEqual(["aaa 😀😀😀", "bbb"]);
+    expect(sliceChars("😀😀", 1)).toBe("😀");
+    expect(sliceChars("abc", 5)).toBe("abc");
   });
 });
 
@@ -1085,6 +1096,9 @@ describe("manifest + cli", () => {
     expect(square).toContain("linearGradient");
     expect(square).toContain('rx="4"');
     expect(() => mark({ letter: "A", gradient: ["red", "#222222"] })).toThrow(/gradient/);
+    expect(mark({ letter: "😀😀" })).toContain(">😀😀</text>");
+    expect(social({ items: [{ name: "😀team", handle: "@x" }] })).toContain(">😀</text>");
+    expect(profile({ name: "a😀", items: [] })).toContain(">A😀</text>");
     expect(code({ lines: ["# comment", "print('x')"], lang: "python" })).toContain("comment");
     expect(code({ lines: ["// comment", "const x = 1;"], lineNumbers: true })).toContain('font-size="12"');
   });
@@ -1157,6 +1171,9 @@ describe("manifest + cli", () => {
     expect(rating({ value: 4.5 })).toContain("<path");
     const faded = renderCard({ type: "badge", label: "a", value: "b", opacity: 0.4 });
     expect(faded).toContain('opacity="0.4"');
+    expect(() => renderCard({ type: "badge", label: "a", value: "b", opacity: 50 })).toThrow(/invalid opacity .* from 0 to 1/);
+    expect(() => renderCard({ type: "badge", label: "a", value: "b", borderWidth: 100 })).toThrow(/invalid borderWidth .* from 0 to 16/);
+    expect(renderCard({ type: "stats", items: [{ label: "a", value: "b" }], borderWidth: 16 })).toContain('stroke-width="16"');
     expect(renderCard({ type: "cover", title: "x", shadow: true }).match(/feDropShadow/g)?.length).toBe(1);
     expect(run(["banner", "--title", "x", "--opacity", "40"])).toBe(0);
     expect(run(["banner", "--title", "x", "--opacity", "200"])).toBe(1);

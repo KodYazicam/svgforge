@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, sliceChars, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ProfileOptions extends BaseCardOptions {
   name: string;
@@ -27,7 +27,7 @@ export function profile(options: ProfileOptions): string {
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
   <circle cx="64" cy="72" r="32" fill="${theme.accent}"/>
-  <text x="64" y="80" text-anchor="middle" fill="${theme.bg}" font-family="${sans}" font-size="22" font-weight="800">${escapeXml((options.avatar ?? options.name).slice(0, 2).toUpperCase())}</text>
+  <text x="64" y="80" text-anchor="middle" fill="${theme.bg}" font-family="${sans}" font-size="22" font-weight="800">${escapeXml(sliceChars(options.avatar ?? options.name, 2).toUpperCase())}</text>
   <text x="112" y="62" fill="${theme.text}" font-family="${sans}" font-size="22" font-weight="700">${escapeXml(options.name)}</text>
   <text x="112" y="84" fill="${theme.accent}" font-family="${mono}" font-size="13">${escapeXml(options.handle ?? "")}</text>
   <text x="112" y="108" fill="${theme.muted}" font-family="${sans}" font-size="14">${escapeXml(options.bio ?? "")}</text>

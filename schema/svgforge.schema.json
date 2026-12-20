@@ -101,7 +101,8 @@
         },
         "borderWidth": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 16
         },
         "shadow": {
           "type": "boolean"
