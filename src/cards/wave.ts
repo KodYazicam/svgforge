@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, requiredText, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface WaveOptions extends BaseCardOptions {
   title: string;
@@ -30,8 +30,9 @@ export function wave(options: WaveOptions): string {
   const height = options.height ?? 200;
   const radius = options.radius ?? 16;
   const sans = fontStack(options.font, "sans");
-  const gid = svgId(`${options.title}|${theme.name}`, "wave");
-  const clip = svgId(`${options.title}|${theme.name}`, "clip");
+  const title = requiredText(options.title, "wave title");
+  const gid = svgId(`${title}|${theme.name}`, "wave");
+  const clip = svgId(`${title}|${theme.name}`, "clip");
   const bg = options.flat
     ? `<rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}"/>`
     : `  <defs>
@@ -66,8 +67,8 @@ ${waveLayer(p1, theme.accent2, 0.28, 240, 9)}
 ${waveLayer(p2, theme.accent, 0.42, -300, 7)}
 ${waveLayer(p3, theme.line, 0.55, 360, 11)}
   </g>
-  <text x="${width / 2}" y="${titleY}" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="42" font-weight="700">${escapeXml(options.title)}</text>
+  <text x="${width / 2}" y="${titleY}" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="42" font-weight="700">${escapeXml(title)}</text>
 ${options.subtitle ? `  <text x="${width / 2}" y="${titleY + 36}" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="16">${escapeXml(options.subtitle)}</text>` : ""}
 `;
-  return wrap(options.title, inner, width, height, options);
+  return wrap(title, inner, width, height, options);
 }

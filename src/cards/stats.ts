@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface StatItem {
   label: string;
@@ -16,7 +16,7 @@ export function stats(options: StatsOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const rows = options.items;
+  const rows = requiredList<StatItem>(options.items, "stats items");
   const height = options.height ?? 64 + rows.length * 36;
   const body = rows
     .map((item, i) => {

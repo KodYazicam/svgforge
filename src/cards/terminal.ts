@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, textEntry, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textEntry, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface TerminalOptions extends BaseCardOptions {
   title?: string;
@@ -14,7 +14,7 @@ export function terminal(options: TerminalOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const lineHeight = 22;
-  const lines = options.lines.map((line) => textEntry(line, "terminal line"));
+  const lines = requiredList(options.lines, "terminal lines").map((line) => textEntry(line, "terminal line"));
   const height = options.height ?? 72 + lines.length * lineHeight;
   const promptMarker = options.prompt ?? "$";
   const body = lines

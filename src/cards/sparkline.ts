@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, extent, fontStack, round1, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, requiredList, round1, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SparklineOptions extends BaseCardOptions {
   title?: string;
@@ -18,7 +18,7 @@ export function sparkline(options: SparklineOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const raw = options.values.map((v) => (Number.isFinite(v) ? v : 0));
+  const raw = requiredList<number>(options.values, "sparkline values").map((v) => (Number.isFinite(v) ? v : 0));
   if (raw.length < 2) {
     throw new Error("sparkline needs at least two numbers (--values 3,5,2,8)");
   }

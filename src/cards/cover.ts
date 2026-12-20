@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, requiredText, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface CoverOptions extends BaseCardOptions {
   kicker?: string;
@@ -11,7 +11,8 @@ export function cover(options: CoverOptions): string {
   const width = options.width ?? 880;
   const height = options.height ?? 280;
   const sans = fontStack(options.font, "sans");
-  const gid = svgId(options.title, "cover");
+  const title = requiredText(options.title, "cover title");
+  const gid = svgId(title, "cover");
   const inner = `
   <defs>
     <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
@@ -24,8 +25,8 @@ export function cover(options: CoverOptions): string {
   <circle cx="${width - 90}" cy="70" r="120" fill="${theme.accent}" fill-opacity="0.16"/>
   <circle cx="80" cy="${height - 20}" r="70" fill="${theme.accent2}" fill-opacity="0.18"/>
   <text x="48" y="${height * 0.38}" fill="${theme.accent}" font-family="${sans}" font-size="14" letter-spacing="3">${escapeXml((options.kicker ?? "").toUpperCase())}</text>
-  <text x="48" y="${height * 0.56}" fill="${theme.text}" font-family="${sans}" font-size="48" font-weight="800">${escapeXml(options.title)}</text>
+  <text x="48" y="${height * 0.56}" fill="${theme.text}" font-family="${sans}" font-size="48" font-weight="800">${escapeXml(title)}</text>
   <text x="48" y="${height * 0.72}" fill="${theme.muted}" font-family="${sans}" font-size="18">${escapeXml(options.subtitle ?? "")}</text>
 `;
-  return wrap(options.title, inner, width, height, options);
+  return wrap(title, inner, width, height, options);
 }

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, extent, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ColumnItem {
   label: string;
@@ -18,7 +18,7 @@ export function columns(options: ColumnsOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const unit = textValue(options.unit, "columns unit");
-  const items = options.items.map((item) => ({
+  const items = requiredList<ColumnItem>(options.items, "columns items").map((item) => ({
     label: item.label,
     value: Number.isFinite(item.value) ? item.value : 0,
   }));

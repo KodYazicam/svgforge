@@ -40,6 +40,21 @@ export function textEntry(value: unknown, what: string): string {
   return textValue(value, what);
 }
 
+/**
+ * A required text option from an untyped manifest. Missing values get a
+ * message that names the field instead of a bare property access error.
+ */
+export function requiredText(value: unknown, what: string): string {
+  if (value === undefined || value === null) throw new TypeError(`${what} is required`);
+  return textValue(value, what);
+}
+
+/** A required list option from an untyped manifest. */
+export function requiredList<T = unknown>(value: unknown, what: string): T[] {
+  if (!Array.isArray(value)) throw new TypeError(`${what} must be an array`);
+  return value as T[];
+}
+
 export function svgId(seed: string, suffix = "g"): string {
   const safe = seed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "card";
   let hash = 0;

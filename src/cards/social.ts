@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, sliceChars, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, sliceChars, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SocialOptions extends BaseCardOptions {
   items: Array<{ name: string; handle: string }>;
@@ -10,7 +10,7 @@ export function social(options: SocialOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = options.items.filter((item) => item.name && item.handle);
+  const items = requiredList<{ name: string; handle: string }>(options.items, "social items").filter((item) => item.name && item.handle);
   if (items.length === 0) throw new Error("social needs --item Name=handle");
   const gid = svgId(items.map((item) => item.name).join(""), "social");
   const height = options.height ?? 36 + items.length * 44;

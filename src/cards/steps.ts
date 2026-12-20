@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface StepsOptions extends BaseCardOptions {
   title?: string;
@@ -10,7 +10,7 @@ export function steps(options: StepsOptions): string {
   const width = options.width ?? 640;
   const radius = options.radius ?? 16;
   const sans = fontStack(options.font, "sans");
-  const items = options.items.filter(Boolean).map((item) => {
+  const items = requiredList(options.items, "steps items").filter(Boolean).map((item) => {
     if (typeof item === "object") throw new Error(`steps item must be text, got: ${JSON.stringify(item)}`);
     return String(item);
   });

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, textValue, wrapLines, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredText, textValue, wrapLines, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ProjectStat {
   label: string;
@@ -19,6 +19,7 @@ export function project(options: ProjectOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
+  const name = requiredText(options.name, "project name");
   const stats = options.items ?? [];
   const tags = options.tags ?? [];
   const descLines = options.description ? wrapLines(options.description, Math.max(20, Math.floor((width - 56) / 7.6))) : [];
@@ -67,9 +68,9 @@ export function project(options: ProjectOptions): string {
     : "";
   const inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
-  <text x="28" y="${nameY}" fill="${theme.text}" font-family="${sans}" font-size="22" font-weight="700">${escapeXml(options.name)}</text>${host}
+  <text x="28" y="${nameY}" fill="${theme.text}" font-family="${sans}" font-size="22" font-weight="700">${escapeXml(name)}</text>${host}
 ${desc}${statRows}
 ${tagRows}
 `;
-  return wrap(options.name, inner, width, height, options);
+  return wrap(name, inner, width, height, options);
 }
