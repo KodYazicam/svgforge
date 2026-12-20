@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.9] - 2026-12-20
+
+### Fixed
+
+- XML-invalid code points in text (NUL and other C0 controls, lone
+  surrogates) are replaced with U+FFFD before escaping. A single control
+  character in a title or label made the whole SVG unparseable.
+- `donut`, `chart` and `columns` reject a non-text `unit` with the field name
+  instead of rendering `[object Object]`.
+- `--shadow` is applied even when the card text contains the literal
+  `feDropShadow`; the check now looks for the filter element.
+- `--radius 0` is accepted (square corners), matching the manifest schema and
+  renderer, instead of being rejected as a non-positive integer.
+
 ## [2.7.8] - 2026-12-20
 
 ### Fixed
