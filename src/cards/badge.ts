@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, isValidColor, requiredText, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, isValidColor, requiredText, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface BadgeOptions extends BaseCardOptions {
   label: string;
@@ -27,10 +27,11 @@ export function badge(options: BadgeOptions): string {
   const right = width - left;
   const height = options.height ?? 28;
   const radius = options.radius ?? (style === "plastic" ? 8 : 6);
-  if (options.labelColor !== undefined && !isValidColor(options.labelColor)) {
-    throw new Error(`invalid label color: ${options.labelColor} (use #rrggbb)`);
+  const labelColor = options.labelColor === undefined ? undefined : textValue(options.labelColor, "badge label color");
+  if (labelColor !== undefined && !isValidColor(labelColor)) {
+    throw new Error(`invalid label color: ${labelColor} (use #rrggbb)`);
   }
-  const labelFill = options.labelColor ?? theme.bg;
+  const labelFill = labelColor ?? theme.bg;
   let inner: string;
   if (style === "outline") {
     inner = `

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface FigureOptions extends BaseCardOptions {
   url: string;
@@ -8,16 +8,17 @@ export interface FigureOptions extends BaseCardOptions {
 }
 
 export function assertHttpsUrl(url: string): string {
+  const text = textValue(url, "figure url");
   let parsed: URL;
   try {
-    parsed = new URL(url);
+    parsed = new URL(text);
   } catch {
-    throw new Error(`figure only accepts https urls, got: ${url}`);
+    throw new Error(`figure only accepts https urls, got: ${text}`);
   }
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") {
-    throw new Error(`figure only accepts https urls without credentials, got: ${url}`);
+    throw new Error(`figure only accepts https urls without credentials, got: ${text}`);
   }
-  return url;
+  return text;
 }
 
 export function figure(options: FigureOptions): string {

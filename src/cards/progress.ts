@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, numericValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ProgressOptions extends BaseCardOptions {
   title?: string;
@@ -8,7 +8,7 @@ export interface ProgressOptions extends BaseCardOptions {
 }
 
 function parsePercent(value: number | string): number {
-  const raw = typeof value === "number" ? value : Number(String(value).trim().replace(/%$/, ""));
+  const raw = typeof value === "string" ? Number(value.trim().replace(/%$/, "")) : numericValue(value);
   if (!Number.isFinite(raw)) return 0;
   return Math.max(0, Math.min(100, Math.round(raw)));
 }

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textEntry, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textEntry, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface CodeOptions extends BaseCardOptions {
   title?: string;
@@ -76,6 +76,7 @@ export function code(options: CodeOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const source = requiredList<string>(options.lines, "code lines");
+  const lang = options.lang == null ? undefined : textValue(options.lang, "code lang");
   const lines =
     source.length > 0
       ? source.map((line) => textEntry(line, "code line"))
@@ -90,7 +91,7 @@ export function code(options: CodeOptions): string {
       const number = showNumbers
         ? `<text x="24" y="${y}" text-anchor="end" fill="${theme.muted}" fill-opacity="0.6" font-family="${mono}" font-size="12">${i + 1}</text>\n  `
         : "";
-      const spans = tokenize(line, options.lang)
+      const spans = tokenize(line, lang)
         .map((token) => {
           const fill = theme[COLORS[token.kind]];
           const weight = token.kind === "call" || token.kind === "keyword" ? ' font-weight="600"' : "";
@@ -105,7 +106,7 @@ export function code(options: CodeOptions): string {
   <circle cx="28" cy="24" r="6" fill="#ff5f56"/>
   <circle cx="48" cy="24" r="6" fill="#ffbd2e"/>
   <circle cx="68" cy="24" r="6" fill="#27c93f"/>
-  <text x="96" y="28" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(options.title ?? options.lang ?? "code")}</text>
+  <text x="96" y="28" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(options.title ?? lang ?? "code")}</text>
 ${body}
 `;
   return wrap(options.title ?? "code", inner, width, height, options);

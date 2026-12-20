@@ -1226,19 +1226,47 @@ describe("manifest + cli", () => {
     for (const base of demo.cards) {
       for (const key of Object.keys(base)) {
         if (key === "type" || key === "out") continue;
-        for (const probe of [42, {}, [null]] as unknown[]) {
+        for (const probe of [42, {}, [null], { toString: null, valueOf: null }] as unknown[]) {
           const card = { ...base, [key]: probe } as Card;
           let svg: string | undefined;
           try {
             svg = renderCard(card);
           } catch (error) {
-            expect((error as Error).message, `${base.type}.${key}`).not.toMatch(/is not a function|Cannot read properties|is not iterable/);
+            expect((error as Error).message, `${base.type}.${key}`).not.toMatch(/is not a function|Cannot read properties|is not iterable|Cannot convert/);
           }
           if (svg !== undefined) {
             expect(svg, `${base.type}.${key}`).not.toMatch(/="(?:NaN|Infinity|undefined|\[object Object\])"/);
           }
         }
       }
+    }
+  });
+
+  it("names the field instead of throwing while formatting a hostile nested value", () => {
+    const demo = JSON.parse(readFileSync(join(process.cwd(), "examples", "demo.json"), "utf8")) as Manifest;
+    const hostile = { toString: null, valueOf: null };
+    const walk = (value: unknown, path: Array<string | number>, apply: (path: Array<string | number>) => void): void => {
+      apply(path);
+      if (Array.isArray(value)) value.forEach((item, i) => walk(item, [...path, i], apply));
+      else if (value && typeof value === "object") {
+        for (const [key, item] of Object.entries(value)) walk(item, [...path, key], apply);
+      }
+    };
+    for (const base of demo.cards) {
+      walk(base, [], (path) => {
+        if (path.length === 0) return;
+        const card = JSON.parse(JSON.stringify(base)) as Record<string, never>;
+        let target: Record<string | number, unknown> = card;
+        for (const step of path.slice(0, -1)) target = target[step] as Record<string | number, unknown>;
+        target[path[path.length - 1]] = hostile;
+        try {
+          renderCard(card as unknown as Card);
+        } catch (error) {
+          expect((error as Error).message, `${base.type} ${path.join(".")}`).not.toMatch(
+            /Cannot convert|is not a function|Cannot read properties|is not iterable/,
+          );
+        }
+      });
     }
   });
 

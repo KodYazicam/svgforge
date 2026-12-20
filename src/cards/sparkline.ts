@@ -19,6 +19,7 @@ export function sparkline(options: SparklineOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const raw = requiredList<number>(options.values, "sparkline values").map((v) => (Number.isFinite(v) ? v : 0));
+  const title = options.title == null ? undefined : textValue(options.title, "sparkline title");
   if (raw.length < 2) {
     throw new Error("sparkline needs at least two numbers (--values 3,5,2,8)");
   }
@@ -48,7 +49,7 @@ export function sparkline(options: SparklineOptions): string {
     const y = plotY + plotH - plotH * normalize(value);
     return { x, y, value };
   });
-  const gid = svgId(`${options.title ?? "spark"}|${theme.name}`, "spark");
+  const gid = svgId(`${title ?? "spark"}|${theme.name}`, "spark");
   let line: string;
   if (options.smooth) {
     let path = `M${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
@@ -81,7 +82,7 @@ export function sparkline(options: SparklineOptions): string {
     </linearGradient>
   </defs>
   <rect width="${width}" height="${height}" rx="${radius}" fill="${theme.bg}" stroke="${theme.line}"${borderAttr(options)}/>
-  <text x="28" y="38" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(options.title ?? "Sparkline")}</text>
+  <text x="28" y="38" fill="${theme.text}" font-family="${sans}" font-size="18" font-weight="700">${escapeXml(title ?? "Sparkline")}</text>
   <text x="28" y="${plotY + 12}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(maxLabel)}</text>
   <text x="28" y="${plotY + plotH}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(minLabel)}</text>
   <path d="${areaPath}" fill="url(#${gid})" stroke="none" opacity="${options.area === false ? 0 : 1}"/>
@@ -90,5 +91,5 @@ ${dots}
   <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="5.5" fill="${theme.accent2}"/>
   <text x="${width - 28}" y="${height - 22}" text-anchor="end" fill="${theme.text}" font-family="${mono}" font-size="14" font-weight="700">${escapeXml(`${raw[raw.length - 1]}${unit}`)}</text>
 `;
-  return wrap(options.title ?? "sparkline", inner, width, height, options);
+  return wrap(title ?? "sparkline", inner, width, height, options);
 }

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, describeValue, escapeXml, fontStack, numericValue, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface RatingOptions extends BaseCardOptions {
   title?: string;
@@ -20,11 +20,11 @@ export function rating(options: RatingOptions): string {
   const theme = cardTheme(options);
   const sans = fontStack(options.font, "sans");
   const mono = fontStack(options.font, "mono");
-  const raw = typeof options.value === "number" ? options.value : Number(String(options.value).trim().replace(/\/5$/, ""));
+  const raw = typeof options.value === "string" ? Number(options.value.trim().replace(/\/5$/, "")) : numericValue(options.value);
   if (!Number.isFinite(raw)) {
-    throw new Error(`rating value must be a number (0–5), got: ${options.value}`);
+    throw new Error(`rating value must be a number (0–5), got: ${describeValue(options.value)}`);
   }
-  const rawCount = Number(options.count ?? 5);
+  const rawCount = numericValue(options.count ?? 5);
   // Array.from({ length }) truncates a fractional count, so the stars would
   // disagree with the "/count" label; truncate before clamping instead.
   const count = Number.isFinite(rawCount) ? Math.max(1, Math.min(10, Math.trunc(rawCount))) : 5;

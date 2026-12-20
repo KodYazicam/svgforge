@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, numericValue, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SkillItem {
   name: string;
@@ -26,7 +26,7 @@ export function skills(options: SkillsOptions): string {
   const body = items
     .map((item, i) => {
       const y = 58 + i * 44;
-      const level = Number(item.level);
+      const level = numericValue(item.level);
       const pct = Number.isFinite(level) ? Math.max(0, Math.min(100, level)) : 0;
       // Divide first: barWidth * pct overflows to Infinity for huge widths.
       const filled = Math.round(barWidth * (pct / 100));
