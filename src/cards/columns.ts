@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, extent, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ColumnItem {
   label: string;
@@ -17,6 +17,7 @@ export function columns(options: ColumnsOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
+  const unit = textValue(options.unit, "columns unit");
   const items = options.items.map((item) => ({
     label: item.label,
     value: Number.isFinite(item.value) ? item.value : 0,
@@ -37,7 +38,7 @@ export function columns(options: ColumnsOptions): string {
       // Divide first: plotH * value overflows to Infinity for huge values.
       const barH = Math.max(2, plotH * (item.value / max));
       const y = baseline - barH;
-      const value = `${item.value}${options.unit ?? ""}`;
+      const value = `${item.value}${unit}`;
       return `
   <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${theme.accent}"/>
   <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" fill="${theme.text}" font-family="${mono}" font-size="12" font-weight="700">${escapeXml(value)}</text>

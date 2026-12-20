@@ -941,6 +941,8 @@ describe("manifest + cli", () => {
   it("rejects invalid flag values from the cli", () => {
     expect(run(["--version"])).toBe(0);
     expect(run(["banner", "--title", "x", "--scale", "2", "--border-width", "3"])).toBe(0);
+    // Radius 0 (square corners) is valid, matching the manifest schema.
+    expect(run(["banner", "--title", "x", "--radius", "0"])).toBe(0);
     expect(run(["banner", "--title", "x", "--bg", "red"])).toBe(1);
     expect(run(["banner", "--title", "x", "--width", "abc"])).toBe(1);
     expect(run(["badge", "--label", "a", "--value", "b", "--style", "nope"])).toBe(1);
@@ -1059,6 +1061,22 @@ describe("manifest + cli", () => {
     // A huge width must not overflow the smooth path midpoint to Infinity.
     const huge = sparkline({ values: [4, 9, 6], width: Number.MAX_VALUE, smooth: true });
     expect(huge).not.toMatch(/NaN|Infinity/);
+  });
+
+  it("keeps SVG text well-formed and unit values textual", () => {
+    // XML 1.0 forbids most C0 controls: they must not reach the SVG.
+    expect(escapeXml("a\u0000b\u0001c")).toBe("a\uFFFDb\uFFFDc");
+    expect(escapeXml("tab\tkept\nnewline")).toBe("tab\tkept\nnewline");
+    expect(escapeXml("\uD800")).toBe("\uFFFD");
+    const svg = renderCard({ type: "banner", title: "a\u0000b" });
+    expect(svg).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+    expect(svg).toContain("a\uFFFDb");
+    // Units are text fields: objects must not render "[object Object]".
+    expect(() => donut({ items: [{ label: "A", value: 1 }], unit: {} as unknown as string })).toThrow(/donut unit must be text/);
+    expect(() => chart({ items: [{ label: "A", value: 1 }], unit: {} as unknown as string })).toThrow(/chart unit must be text/);
+    expect(() => columns({ items: [{ label: "A", value: 1 }], unit: {} as unknown as string })).toThrow(/columns unit must be text/);
+    // A shadow is still drawn when the card text happens to contain the filter name.
+    expect(banner({ title: "feDropShadow", shadow: true })).toContain("<filter id=");
   });
 
   it("covers mark shapes, gradients, and syntax comments", () => {
