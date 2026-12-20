@@ -111,6 +111,25 @@ export interface Manifest {
 
 const VAR_RE = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
 
+/**
+ * Describe a manifest value for an error message without ever throwing.
+ * Manifests are plain JSON, so an object with a broken `toString`/`valueOf`
+ * (e.g. `{"toString": null}`) can arrive where a card type belongs; a bare
+ * `String(value)` would then mask the real problem with
+ * "Cannot convert object to primitive value".
+ */
+function describeType(value: unknown): string {
+  try {
+    return String(value);
+  } catch {
+    try {
+      return JSON.stringify(value) ?? Object.prototype.toString.call(value);
+    } catch {
+      return Object.prototype.toString.call(value);
+    }
+  }
+}
+
 function substituteString(value: string, vars: Record<string, string | number>): string {
   return value.replace(VAR_RE, (whole, key: string) => (Object.hasOwn(vars, key) ? String(vars[key]) : whole));
 }
@@ -144,7 +163,7 @@ function sanitizeCardNumbers(card: Card): Card {
     if (!Number.isFinite(value) || value < 0 || (positive && value === 0) || (max !== undefined && value > max)) {
       const range = positive ? "a positive number" : max !== undefined ? `a number from 0 to ${max}` : "a non-negative number";
       throw new Error(
-        `invalid ${field} for ${String(card.type)} card: ${JSON.stringify(raw)} (use ${range})`,
+        `invalid ${field} for ${describeType(card.type)} card: ${JSON.stringify(raw)} (use ${range})`,
       );
     }
     out[field] = value;
@@ -237,14 +256,14 @@ export function renderCard(card: Card, fallbackTheme?: string): string {
         return cover({ ...safe, theme });
       default: {
         const never: never = safe;
-        throw new Error(`unknown card type: ${(never as Card).type}`);
+        throw new Error(`unknown card type: ${describeType((never as Card).type)}`);
       }
     }
   } catch (error) {
     // Manifests are untyped JSON: a wrong shape deep in one card would otherwise
     // surface as a bare TypeError with no hint about which card broke.
     if (error instanceof TypeError || error instanceof RangeError) {
-      throw new Error(`invalid ${String(safe.type)} card options: ${error.message}`, { cause: error });
+      throw new Error(`invalid ${describeType(safe.type)} card options: ${error.message}`, { cause: error });
     }
     throw error;
   }
@@ -295,6 +314,18 @@ function outputPathError(file: string, problem: OutputPathProblem): Error {
   if (problem === "absolute") return new Error(`refusing absolute output path: ${file}`);
   if (problem === "directory") return new Error(`refusing directory output path: ${file} (out must name a file)`);
   return new Error(`refusing path traversal in out: ${file}`);
+}
+
+/**
+ * Comparison key for `out` values. Two entries that differ only in separator
+ * style (`icons/a.svg` vs `icons\\a.svg`) or letter case name the same file on
+ * Windows and on a default macOS volume; treating them as distinct would let
+ * the second card silently overwrite the first when rendered there. Keying on
+ * the most restrictive platform keeps `validate` and `render` consistent
+ * everywhere.
+ */
+function outputPathKey(file: string): string {
+  return posix.normalize(file.replaceAll("\\", "/")).toLowerCase();
 }
 
 export function safeOutputPath(baseDir: string, file: string): string {
@@ -370,19 +401,19 @@ export function prepareManifest(manifest: Manifest): PreparedCard[] {
     }
     const resolved = substituteVars(card, manifest.vars);
     const type = (resolved as { type?: unknown }).type;
-    if (!CARD_TYPE_SET.has(String(type))) {
-      throw new ManifestError(`card ${index + 1} has unknown type: ${String(type)}`, `manifest.cards[${index}].type`);
+    if (!CARD_TYPE_SET.has(describeType(type))) {
+      throw new ManifestError(`card ${index + 1} has unknown type: ${describeType(type)}`, `manifest.cards[${index}].type`);
     }
-    const file = substituteString(card.out ?? `${card.type}-${index + 1}.svg`, manifest.vars ?? {});
+    const file = substituteString(card.out ?? `${type}-${index + 1}.svg`, manifest.vars ?? {});
     const problem = outputPathProblem(file);
     if (problem) {
       throw new ManifestError(outputPathError(file, problem).message, `manifest.cards[${index}].out`);
     }
-    return { resolved, file, type: String(type) };
+    return { resolved, file, type: describeType(type) };
   });
   const seen = new Map<string, number>();
   prepared.forEach(({ file }, index) => {
-    const key = posix.normalize(file);
+    const key = outputPathKey(file);
     const first = seen.get(key);
     if (first !== undefined) {
       throw new ManifestError(
