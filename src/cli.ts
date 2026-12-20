@@ -142,16 +142,34 @@ https://github.com/KodYazicam/svgforge
 `.trim();
 }
 
+/**
+ * A token that is a flag, not a value: `--title --width 500` used to title the
+ * card "--width" (and apply the width), and a trailing `--title` was silently
+ * ignored. Only double-dash flags and the short flags this CLI defines count,
+ * so values like `--min -10` or `--font -apple-system` keep working.
+ */
+function flagLike(token: string | undefined): boolean {
+  if (token === undefined) return true;
+  return /^--[A-Za-z]/.test(token) || token === "-o" || token === "-f" || token === "-h" || token === "-v";
+}
+
 function take(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
-  if (idx >= 0) return args[idx + 1];
-  return undefined;
+  if (idx < 0) return undefined;
+  const value = args[idx + 1];
+  if (flagLike(value)) throw new Error(`missing value for ${name}`);
+  return value;
 }
 
 function takeAll(args: string[], name: string): string[] {
   const out: string[] = [];
   for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === name && args[i + 1]) out.push(args[i + 1]);
+    if (args[i] === name) {
+      const value = args[i + 1];
+      if (flagLike(value)) throw new Error(`missing value for ${name}`);
+      out.push(value);
+      i += 1;
+    }
   }
   return out;
 }

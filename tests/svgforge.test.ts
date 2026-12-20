@@ -1037,6 +1037,16 @@ describe("manifest + cli", () => {
     expect(run(["unknown"])).toBe(1);
   });
 
+  it("rejects flags with a missing value instead of consuming the next flag", () => {
+    expect(run(["banner", "--title"])).toBe(1);
+    expect(run(["banner", "--title", "--width", "500"])).toBe(1);
+    expect(run(["stats", "--item"])).toBe(1);
+    // A value that merely starts with a dash is still accepted.
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-flags-"));
+    expect(run(["banner", "--title", "-draft", "-o", join(dir, "draft.svg")])).toBe(0);
+    expect(readFileSync(join(dir, "draft.svg"), "utf8")).toContain("-draft");
+  });
+
   it("renders the extra card types and rejects bad input", () => {
     expect(counter({ title: "downloads", value: 1337, suffix: "/mo" })).toContain("1337/mo");
     expect(counter({ value: "1.2k" })).toContain("1.2k");
