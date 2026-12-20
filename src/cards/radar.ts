@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface RadarItem {
   label: string;
@@ -19,7 +19,7 @@ export function radar(options: RadarOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = options.items.map((item) => ({
+  const items = requiredList<RadarItem>(options.items, "radar items").map((item) => ({
     label: item.label,
     value: Math.max(0, Math.min(100, Number.isFinite(item.value) ? item.value : 0)),
   }));

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, isValidColor, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, isValidColor, requiredText, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface BadgeOptions extends BaseCardOptions {
   label: string;
@@ -15,8 +15,10 @@ export function badge(options: BadgeOptions): string {
   const theme = cardTheme(options);
   const sans = fontStack(options.font, "sans");
   const style = options.style ?? "flat";
-  const naturalLeft = textWidth(options.label);
-  const naturalRight = textWidth(options.value);
+  const label = requiredText(options.label, "badge label");
+  const value = requiredText(options.value, "badge value");
+  const naturalLeft = textWidth(label);
+  const naturalRight = textWidth(value);
   const width = options.width ?? naturalLeft + naturalRight;
   // Scale both segments when --width is explicit so the text stays centered
   // in its half instead of hugging the left edge of a wider badge.
@@ -34,8 +36,8 @@ export function badge(options: BadgeOptions): string {
     inner = `
   <rect width="${width}" height="${height}" rx="${radius}" fill="none" stroke="${theme.line}"${borderAttr(options)}/>
   <line x1="${left}" y1="0" x2="${left}" y2="${height}" stroke="${theme.line}"/>
-  <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(options.label)}</text>
-  <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.accent}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(options.value)}</text>
+  <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(label)}</text>
+  <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.accent}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(value)}</text>
 `;
   } else if (style === "plastic") {
     inner = `
@@ -51,8 +53,8 @@ export function badge(options: BadgeOptions): string {
   <rect x="${left}" width="${right}" height="${height}" rx="${radius}" fill="${theme.accent}"/>
   <rect x="${left - radius}" width="${radius}" height="${height}" fill="${theme.accent}"/>
   <rect width="${width}" height="${height}" rx="${radius}" fill="url(#plastic-${Math.round(width)}-${Math.round(height)})"/>
-  <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="12">${escapeXml(options.label)}</text>
-  <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(options.value)}</text>
+  <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="12">${escapeXml(label)}</text>
+  <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(value)}</text>
 `;
   } else {
     inner = `
@@ -60,9 +62,9 @@ export function badge(options: BadgeOptions): string {
   <rect width="${left}" height="${height}" rx="${radius}" fill="${theme.bg2}"/>
   <rect x="${left - 6}" width="6" height="${height}" fill="${theme.bg2}"/>
   <rect x="${left}" width="${right}" height="${height}" fill="${theme.accent2}"/>
-  <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(options.label)}</text>
-  <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(options.value)}</text>
+  <text x="${left / 2}" y="19" text-anchor="middle" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(label)}</text>
+  <text x="${left + right / 2}" y="19" text-anchor="middle" fill="${theme.text}" font-family="${sans}" font-size="12" font-weight="700">${escapeXml(value)}</text>
 `;
   }
-  return wrap(`${options.label}: ${options.value}`, inner, width, height, options);
+  return wrap(`${label}: ${value}`, inner, width, height, options);
 }

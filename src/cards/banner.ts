@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, isValidColor, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, isValidColor, requiredText, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface BannerOptions extends BaseCardOptions {
   title: string;
@@ -15,7 +15,8 @@ export function banner(options: BannerOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const gid = svgId(`${options.title}|${theme.name}`, "grad");
+  const title = requiredText(options.title, "banner title");
+  const gid = svgId(`${title}|${theme.name}`, "grad");
   let gradientFill: string;
   if (options.gradient) {
     const [from, to] = options.gradient;
@@ -54,8 +55,8 @@ export function banner(options: BannerOptions): string {
   const inner = `
 ${gradientFill}
   <circle cx="${width - 70}" cy="40" r="90" fill="${theme.accent2}" fill-opacity="0.18"/>${tag}${logo}
-  <text x="${textX}" y="${titleY}" fill="${theme.text}" font-family="${mono}" font-size="40" font-weight="700">${escapeXml(options.title)}</text>
+  <text x="${textX}" y="${titleY}" fill="${theme.text}" font-family="${mono}" font-size="40" font-weight="700">${escapeXml(title)}</text>
   <text x="${textX}" y="${subtitleY}" fill="${theme.muted}" font-family="${sans}" font-size="18">${escapeXml(options.subtitle ?? "")}</text>
 `;
-  return wrap(options.title, inner, width, height, options);
+  return wrap(title, inner, width, height, options);
 }

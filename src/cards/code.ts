@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, textEntry, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textEntry, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface CodeOptions extends BaseCardOptions {
   title?: string;
@@ -75,9 +75,10 @@ export function code(options: CodeOptions): string {
   const radius = options.radius ?? 14;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
+  const source = requiredList<string>(options.lines, "code lines");
   const lines =
-    options.lines.length > 0
-      ? options.lines.map((line) => textEntry(line, "code line"))
+    source.length > 0
+      ? source.map((line) => textEntry(line, "code line"))
       : [" "];
   const lineHeight = 20;
   const height = options.height ?? 72 + lines.length * lineHeight;

@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, extent, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, extent, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ChartItem {
   label: string;
@@ -17,7 +17,7 @@ export function chart(options: ChartOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = options.items;
+  const items = requiredList<ChartItem>(options.items, "chart items");
   const unit = textValue(options.unit, "chart unit");
   if (items.length === 0) {
     throw new Error("chart needs at least one item (--item Label=Value)");

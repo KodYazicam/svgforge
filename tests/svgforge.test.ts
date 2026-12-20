@@ -1068,6 +1068,39 @@ describe("manifest + cli", () => {
     expect(() => renderCard({ type: "gauge", value: "x" } as unknown as Card)).toThrow(/gauge value must be a number/);
   });
 
+  it("names the missing field when a required card option is absent", () => {
+    // A manifest card is untyped JSON: dropping a required key must not end in
+    // "Cannot read properties of undefined".
+    const cases: Array<[Card, RegExp]> = [
+      [{ type: "banner" } as unknown as Card, /banner title is required/],
+      [{ type: "wave" } as unknown as Card, /wave title is required/],
+      [{ type: "stats" } as unknown as Card, /stats items must be an array/],
+      [{ type: "skills" } as unknown as Card, /skills items must be an array/],
+      [{ type: "terminal" } as unknown as Card, /terminal lines must be an array/],
+      [{ type: "badge", value: "v" } as unknown as Card, /badge label is required/],
+      [{ type: "badge", label: "l" } as unknown as Card, /badge value is required/],
+      [{ type: "donut" } as unknown as Card, /donut items must be an array/],
+      [{ type: "chart" } as unknown as Card, /chart items must be an array/],
+      [{ type: "links" } as unknown as Card, /links items must be an array/],
+      [{ type: "quote" } as unknown as Card, /quote text is required/],
+      [{ type: "code" } as unknown as Card, /code lines must be an array/],
+      [{ type: "project" } as unknown as Card, /project name is required/],
+      [{ type: "sparkline" } as unknown as Card, /sparkline values must be an array/],
+      [{ type: "radar" } as unknown as Card, /radar items must be an array/],
+      [{ type: "columns" } as unknown as Card, /columns items must be an array/],
+      [{ type: "profile" } as unknown as Card, /profile name is required/],
+      [{ type: "steps" } as unknown as Card, /steps items must be an array/],
+      [{ type: "pills" } as unknown as Card, /pills tags must be an array/],
+      [{ type: "callout" } as unknown as Card, /callout text is required/],
+      [{ type: "social" } as unknown as Card, /social items must be an array/],
+      [{ type: "checklist" } as unknown as Card, /checklist items must be an array/],
+      [{ type: "cover" } as unknown as Card, /cover title is required/],
+    ];
+    for (const [card, pattern] of cases) {
+      expect(() => renderCard(card), card.type).toThrow(pattern);
+    }
+  });
+
   it("keeps narrow dividers valid and compare text safe", () => {
     // Unlabeled dividers narrower than the 80px accent bar must not emit negative widths.
     for (const width of [1, 40, 79, 80, 81]) {

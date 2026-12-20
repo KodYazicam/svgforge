@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ChecklistOptions extends BaseCardOptions {
   title?: string;
@@ -10,7 +10,7 @@ export function checklist(options: ChecklistOptions): string {
   const width = options.width ?? 560;
   const radius = options.radius ?? 16;
   const sans = fontStack(options.font, "sans");
-  const items = options.items.filter((item) => item.text);
+  const items = requiredList<{ text: string; done?: boolean }>(options.items, "checklist items").filter((item) => item.text);
   if (items.length === 0) throw new Error("checklist needs --item text or --item done:text");
   const gid = svgId(options.title ?? "check", "check");
   const height = options.height ?? 64 + items.length * 36;
