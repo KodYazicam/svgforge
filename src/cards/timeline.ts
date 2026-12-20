@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface TimelineItem {
   date: string;
@@ -16,7 +16,7 @@ export function timeline(options: TimelineOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = options.items ?? [];
+  const items = options.items === undefined ? [] : requiredList<TimelineItem>(options.items, "timeline items");
   const rowHeight = 44;
   const height = options.height ?? 64 + items.length * rowHeight + 12;
   const railX = 40;
@@ -26,8 +26,8 @@ export function timeline(options: TimelineOptions): string {
       const dot = i === items.length - 1 ? theme.accent2 : theme.accent;
       return `
   <circle cx="${railX}" cy="${y + 6}" r="5" fill="${dot}"/>
-  <text x="${railX + 20}" y="${y + 2}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(textValue(item.date, "timeline item date"))}</text>
-  <text x="${railX + 20}" y="${y + 18}" fill="${theme.text}" font-family="${sans}" font-size="14">${escapeXml(textValue(item.label, "timeline item label"))}</text>`;
+  <text x="${railX + 20}" y="${y + 2}" fill="${theme.muted}" font-family="${mono}" font-size="12">${escapeXml(textValue(item?.date, "timeline item date"))}</text>
+  <text x="${railX + 20}" y="${y + 18}" fill="${theme.text}" font-family="${sans}" font-size="14">${escapeXml(textValue(item?.label, "timeline item label"))}</text>`;
     })
     .join("");
   const railEnd = 64 + items.length * rowHeight;

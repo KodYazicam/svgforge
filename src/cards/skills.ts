@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface SkillItem {
   name: string;
@@ -17,7 +17,10 @@ export function skills(options: SkillsOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = requiredList<SkillItem>(options.items, "skills items");
+  const items = requiredList<SkillItem>(options.items, "skills items").map((item) => ({
+    name: textValue(item?.name, "skills item name"),
+    level: item?.level,
+  }));
   const height = options.height ?? 64 + items.length * 44;
   const barWidth = Math.max(0, width - (options.showValue ? 116 : 56));
   const body = items

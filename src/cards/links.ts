@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, requiredList, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, requiredList, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface LinkItem {
   text: string;
@@ -20,7 +20,10 @@ export function assertSafeUrl(url: string): string {
 export function links(options: LinksOptions): string {
   const theme = cardTheme(options);
   const sans = fontStack(options.font, "sans");
-  const items = requiredList<LinkItem>(options.items, "links items");
+  const items = requiredList<LinkItem>(options.items, "links items").map((item) => ({
+    text: textValue(item?.text, "links item text"),
+    url: item?.url,
+  }));
   if (items.length === 0) {
     throw new Error("links needs at least one item (--item Text=URL)");
   }

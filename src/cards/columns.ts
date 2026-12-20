@@ -19,8 +19,8 @@ export function columns(options: ColumnsOptions): string {
   const sans = fontStack(options.font, "sans");
   const unit = textValue(options.unit, "columns unit");
   const items = requiredList<ColumnItem>(options.items, "columns items").map((item) => ({
-    label: item.label,
-    value: Number.isFinite(item.value) ? item.value : 0,
+    label: textValue(item?.label, "columns item label"),
+    value: Number.isFinite(item?.value) ? item.value : 0,
   }));
   if (items.length === 0) {
     throw new Error("columns needs at least one item (--item Label=Value)");

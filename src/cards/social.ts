@@ -10,7 +10,16 @@ export function social(options: SocialOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = requiredList<{ name: string; handle: string }>(options.items, "social items").filter((item) => item.name && item.handle);
+  const items = requiredList<{ name: string; handle: string }>(options.items, "social items")
+    .map((item) => {
+      // Both fields are labels, so a number is a manifest mistake, not a value
+      // to coerce: name it instead of crashing in sliceChars/toUpperCase.
+      if (typeof item?.name !== "string" || typeof item?.handle !== "string") {
+        throw new TypeError("social item name and handle must be text");
+      }
+      return { name: item.name, handle: item.handle };
+    })
+    .filter((item) => item.name && item.handle);
   if (items.length === 0) throw new Error("social needs --item Name=handle");
   const gid = svgId(items.map((item) => item.name).join(""), "social");
   const height = options.height ?? 36 + items.length * 44;

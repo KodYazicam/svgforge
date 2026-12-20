@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, isValidColor, requiredText, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, isValidColor, requiredText, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface BannerOptions extends BaseCardOptions {
   title: string;
@@ -19,6 +19,9 @@ export function banner(options: BannerOptions): string {
   const gid = svgId(`${title}|${theme.name}`, "grad");
   let gradientFill: string;
   if (options.gradient) {
+    if (!Array.isArray(options.gradient) || options.gradient.length !== 2) {
+      throw new Error("invalid --gradient (use #rrggbb,#rrggbb)");
+    }
     const [from, to] = options.gradient;
     if (!isValidColor(from) || !isValidColor(to)) {
       throw new Error("invalid --gradient colors (use #rrggbb,#rrggbb)");
@@ -42,15 +45,17 @@ export function banner(options: BannerOptions): string {
   </defs>
   <rect width="${width}" height="${height}" rx="${radius}" fill="url(#${gid})"/>`;
   }
-  const logoShift = options.logo ? Math.ceil(options.logo.length * 26) + 18 : 0;
+  const logoText = options.logo ? textValue(options.logo, "banner logo") : "";
+  const logoShift = logoText ? Math.ceil(logoText.length * 26) + 18 : 0;
   const textX = 44 + logoShift;
   const titleY = options.tag ? 84 : 72;
   const subtitleY = options.tag ? 120 : 112;
-  const tag = options.tag
-    ? `\n  <text x="44" y="48" fill="${theme.accent}" font-family="${sans}" font-size="12" letter-spacing="3">${escapeXml(options.tag.toUpperCase())}</text>`
+  const tagText = options.tag ? textValue(options.tag, "banner tag") : "";
+  const tag = tagText
+    ? `\n  <text x="44" y="48" fill="${theme.accent}" font-family="${sans}" font-size="12" letter-spacing="3">${escapeXml(tagText.toUpperCase())}</text>`
     : "";
-  const logo = options.logo
-    ? `\n  <text x="44" y="${titleY + 2}" fill="${theme.accent}" font-family="${sans}" font-size="40">${escapeXml(options.logo)}</text>`
+  const logo = logoText
+    ? `\n  <text x="44" y="${titleY + 2}" fill="${theme.accent}" font-family="${sans}" font-size="40">${escapeXml(logoText)}</text>`
     : "";
   const inner = `
 ${gradientFill}

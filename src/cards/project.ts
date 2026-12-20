@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredText, textValue, wrapLines, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, requiredText, textValue, wrapLines, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface ProjectStat {
   label: string;
@@ -20,9 +20,10 @@ export function project(options: ProjectOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const name = requiredText(options.name, "project name");
-  const stats = options.items ?? [];
-  const tags = options.tags ?? [];
-  const descLines = options.description ? wrapLines(options.description, Math.max(20, Math.floor((width - 56) / 7.6))) : [];
+  const stats = options.items === undefined ? [] : requiredList<ProjectStat>(options.items, "project items");
+  const tags = options.tags === undefined ? [] : requiredList(options.tags, "project tags").map((tag) => textValue(tag, "project tag"));
+  const description = textValue(options.description, "project description");
+  const descLines = description ? wrapLines(description, Math.max(20, Math.floor((width - 56) / 7.6))) : [];
   const nameY = 38;
   const hostY = options.host ? 60 : 0;
   const descStart = options.host ? 88 : 64;
@@ -41,8 +42,8 @@ export function project(options: ProjectOptions): string {
     statRows = stats
       .map((item, i) => {
         const x = 28 + Math.round(i * colw);
-        return `\n  <text x="${x}" y="${statsTop}" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(item.label)}</text>
-  <text x="${x}" y="${statsTop + 22}" fill="${theme.text}" font-family="${mono}" font-size="17" font-weight="700">${escapeXml(textValue(item.value, "project stat value"))}</text>`;
+        return `\n  <text x="${x}" y="${statsTop}" fill="${theme.muted}" font-family="${sans}" font-size="12">${escapeXml(item?.label)}</text>
+  <text x="${x}" y="${statsTop + 22}" fill="${theme.text}" font-family="${mono}" font-size="17" font-weight="700">${escapeXml(textValue(item?.value, "project stat value"))}</text>`;
       })
       .join("");
     end = statsTop + 22 + 8;
