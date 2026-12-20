@@ -23,10 +23,28 @@ export function escapeXml(value: string): string {
  * "[object Object]". Scalars are coerced, null/undefined are empty, everything
  * else is rejected with the field name.
  */
+/**
+ * Show a rejected value without ever throwing: objects become a clipped JSON
+ * preview (a circular object falls back to String) instead of "[object Object]".
+ */
+function describeValue(value: unknown): string {
+  let shown: string;
+  if (typeof value === "object" && value !== null) {
+    try {
+      shown = JSON.stringify(value) ?? String(value);
+    } catch {
+      shown = String(value);
+    }
+  } else {
+    shown = String(value);
+  }
+  return shown.length > 80 ? `${shown.slice(0, 77)}...` : shown;
+}
+
 export function textValue(value: unknown, what: string): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "object" || typeof value === "function" || typeof value === "symbol") {
-    throw new TypeError(`${what} must be text, got: ${String(value)}`);
+    throw new TypeError(`${what} must be text, got: ${describeValue(value)}`);
   }
   if (typeof value === "number" && !Number.isFinite(value)) {
     throw new TypeError(`${what} must be a finite number, got: ${String(value)}`);
@@ -58,10 +76,12 @@ export function requiredList<T = unknown>(value: unknown, what: string): T[] {
   return value as T[];
 }
 
-export function svgId(seed: string, suffix = "g"): string {
+export function svgId(seed: string, suffix = "g", what = "id"): string {
   // Same as escapeXml: a manifest can put a number or object where the id
-  // seed belongs, and `seed.replace` would throw a bare TypeError.
-  const text = textValue(seed, "id");
+  // seed belongs, and `seed.replace` would throw a bare TypeError. `what`
+  // names the field the seed came from, so the error does not point at an
+  // internal id that does not exist in the manifest.
+  const text = textValue(seed, what);
   const safe = text.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "card";
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
