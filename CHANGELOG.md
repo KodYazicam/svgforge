@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.15] - 2026-12-20
+
+### Fixed
+
+- `project` tags wrap onto new rows instead of being drawn outside the card;
+  the card height grows with the rows so no pill is clipped.
+- CLI value flags reject a missing value: `--title --width 500` no longer
+  titles the card `--width` (and applies the width), a trailing `--title` is
+  an error instead of being ignored, and `--item` without a value fails
+  loudly. Dash-prefixed values such as `--min -10` keep working.
+
 ## [2.7.14] - 2026-12-20
 
 ### Fixed
