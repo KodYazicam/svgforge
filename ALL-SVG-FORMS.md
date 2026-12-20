@@ -129,11 +129,11 @@ color. Default 720 wide.
 ```bash
 svgforge terminal \
   --title "kodyazicam@github" \
-  --line '$ node dist/cli.js . -o prompt.md' \
-  --line 'wrote prompt.md  files=42  tokens≈11840' \
-  --line '$ node dist/cli.js check' \
-  --line 'ok  12 variables' \
-  --line '$ hookyard --port 4242' \
+  --line '$ svgforge render examples/demo.json -o examples/' \
+  --line 'wrote examples/banner.svg' \
+  --line 'wrote examples/stats.svg' \
+  --line '$ svgforge demo -o ./svgforge-demo' \
+  --line 'wrote svgforge-demo/cover.svg' \
   -o examples/terminal.svg
 ```
 
@@ -270,13 +270,14 @@ svgforge links \
   --item "GitHub=https://github.com/KodYazicam" \
   --item "ctxpack=https://github.com/KodYazicam/ctxpack" \
   --item "svgforge=https://github.com/KodYazicam/svgforge" \
+  --link \
   -o examples/links.svg
 ```
 
 | Flag | Effect |
 | --- | --- |
 | `--item Text=URL` | One pill each, repeatable (URL optional) |
-| `--no-link` | Render plain pills without anchors |
+| `--link` | Wrap pills in anchors (off by default in the CLI) |
 
 ---
 
@@ -342,9 +343,9 @@ columns, and tag pills. Default 640 wide; height adapts to content.
 svgforge project \
   --name "svgforge" \
   --host "github.com/KodYazicam/svgforge" \
-  --description "Sixteen README card types from one offline CLI. Zero runtime dependencies, no network, no render API." \
-  --item "Card types=16" \
-  --item "Themes=16" \
+  --description "Thirty-two README card types from one offline CLI. Zero runtime dependencies, no network, no render API." \
+  --item "Card types=32" \
+  --item "Themes=22" \
   --item "Runtime deps=0" \
   --tag "TypeScript" \
   --tag "Node 22+" \
