@@ -284,6 +284,27 @@ export class ManifestError extends Error {
   }
 }
 
+/**
+ * `vars` is typed as string | number, but manifests are plain JSON: anything
+ * else would be interpolated with String() and render "[object Object]",
+ * "NaN" or "undefined". Reject it before substitution.
+ */
+function checkVars(vars: unknown): asserts vars is Record<string, string | number> | undefined {
+  if (vars === undefined) return;
+  if (typeof vars !== "object" || vars === null || Array.isArray(vars)) {
+    throw new ManifestError(`manifest vars must be an object, got: ${Array.isArray(vars) ? "array" : vars === null ? "null" : typeof vars}`, "manifest.vars");
+  }
+  for (const [key, value] of Object.entries(vars)) {
+    if (typeof value !== "string" && !(typeof value === "number" && Number.isFinite(value))) {
+      const shown = typeof value === "number" || typeof value === "undefined" ? String(value) : JSON.stringify(value) ?? String(value);
+      throw new ManifestError(
+        `var "${key}" must be text or a finite number, got: ${shown}`,
+        `manifest.vars.${key}`,
+      );
+    }
+  }
+}
+
 export interface PreparedCard {
   resolved: Card;
   file: string;
@@ -298,6 +319,7 @@ export function prepareManifest(manifest: Manifest): PreparedCard[] {
   if (!manifest?.cards || !Array.isArray(manifest.cards)) {
     throw new ManifestError("manifest must contain a cards array", "manifest.cards");
   }
+  checkVars(manifest.vars);
   const prepared = manifest.cards.map((card, index) => {
     if (!card || typeof card !== "object" || !("type" in card)) {
       throw new ManifestError(`card ${index + 1} is missing type`, `manifest.cards[${index}]`);
