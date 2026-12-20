@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.20] - 2026-12-20
+
+### Fixed
+
+- A hostile JSON value (e.g. `{"toString": null}`) in a numeric, URL, language,
+  id or label-color field no longer crashes with a bare `TypeError: Cannot
+  convert object to primitive value` before the field is reported. Numeric
+  fields accept numbers and non-empty numeric strings only (`numericValue`),
+  text-like inputs are checked with `textValue` first, and rejected values in
+  messages are shown with the exported `describeValue`, which never throws.
+  Affected: `skills` level, `progress`/`gauge`/`rating` values, `donut` items,
+  `links`/`figure` urls, `code` lang, `sparkline`/`radar` titles,
+  `radar` levels, `rating` count, `gauge` min/max, `contributions` weeks,
+  `badge` label color and `banner`/`mark` gradients.
+
 ## [2.7.19] - 2026-12-20
 
 ### Fixed
