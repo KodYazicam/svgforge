@@ -20,11 +20,12 @@ export function donut(options: DonutOptions): string {
   const sans = fontStack(options.font, "sans");
   const unit = textValue(options.unit, "donut unit");
   const items = requiredList<DonutItem>(options.items, "donut items").map((item) => {
-    const value = Number(item.value);
+    const label = textValue(item?.label, "donut item label");
+    const value = Number(item?.value);
     if (!Number.isFinite(value) || value < 0) {
-      throw new Error(`donut item "${item.label}" needs a finite non-negative value, got: ${String(item.value)}`);
+      throw new Error(`donut item "${label}" needs a finite non-negative value, got: ${String(item?.value)}`);
     }
-    return { ...item, value };
+    return { label, value };
   });
   // Normalize by the largest value before summing: the plain sum overflows to
   // Infinity for large finite values, and every fraction would collapse to 0.

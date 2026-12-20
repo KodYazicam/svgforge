@@ -17,7 +17,10 @@ export function chart(options: ChartOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const items = requiredList<ChartItem>(options.items, "chart items");
+  const items = requiredList<ChartItem>(options.items, "chart items").map((item) => ({
+    label: textValue(item?.label, "chart item label"),
+    value: item?.value,
+  }));
   const unit = textValue(options.unit, "chart unit");
   if (items.length === 0) {
     throw new Error("chart needs at least one item (--item Label=Value)");

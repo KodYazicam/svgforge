@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface RadarItem {
   label: string;
@@ -20,8 +20,8 @@ export function radar(options: RadarOptions): string {
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
   const items = requiredList<RadarItem>(options.items, "radar items").map((item) => ({
-    label: item.label,
-    value: Math.max(0, Math.min(100, Number.isFinite(item.value) ? item.value : 0)),
+    label: textValue(item?.label, "radar item label"),
+    value: Math.max(0, Math.min(100, Number.isFinite(item?.value) ? item.value : 0)),
   }));
   if (items.length < 3) {
     throw new Error("radar needs at least three axes (--item Axis=level)");

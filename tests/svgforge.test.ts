@@ -1097,6 +1097,43 @@ describe("manifest + cli", () => {
     expect(() => renderCard({ type: "gauge", value: "x" } as unknown as Card)).toThrow(/gauge value must be a number/);
   });
 
+  it("coerces scalar text fields and rejects objects by name", () => {
+    // Shared helpers: a number is text, an object is a named error instead of
+    // "value.replace is not a function".
+    expect(escapeXml(42 as unknown as string)).toBe("42");
+    expect(escapeXml(true as unknown as string)).toBe("true");
+    expect(() => escapeXml({} as unknown as string)).toThrow(/text must be text/);
+    expect(divider({ label: 42 as unknown as string })).toContain(">42<");
+    expect(banner({ title: "t", tag: 7 as unknown as string })).toContain(">7<");
+    expect(mark({ letter: 7 as unknown as string })).toContain(">7<");
+    expect(profile({ name: "n", avatar: 7 as unknown as string })).toContain(">7<");
+    // Array-shaped fields are checked before destructuring or iterating.
+    expect(() => banner({ title: "t", gradient: 7 as unknown as [string, string] })).toThrow(/invalid --gradient/);
+    expect(() => mark({ letter: "K", gradient: [1, 2] as unknown as [string, string] })).toThrow(/invalid --gradient/);
+  });
+
+  it("never leaks a raw TypeError for a non-text field in any card", () => {
+    const root = process.cwd();
+    const demo = JSON.parse(readFileSync(join(root, "examples", "demo.json"), "utf8")) as Manifest;
+    for (const base of demo.cards) {
+      for (const key of Object.keys(base)) {
+        if (key === "type" || key === "out") continue;
+        for (const probe of [42, {}, [null]] as unknown[]) {
+          const card = { ...base, [key]: probe } as Card;
+          let svg: string | undefined;
+          try {
+            svg = renderCard(card);
+          } catch (error) {
+            expect((error as Error).message, `${base.type}.${key}`).not.toMatch(/is not a function|Cannot read properties|is not iterable/);
+          }
+          if (svg !== undefined) {
+            expect(svg, `${base.type}.${key}`).not.toMatch(/="(?:NaN|Infinity|undefined|\[object Object\])"/);
+          }
+        }
+      }
+    }
+  });
+
   it("names the missing field when a required card option is absent", () => {
     // A manifest card is untyped JSON: dropping a required key must not end in
     // "Cannot read properties of undefined".

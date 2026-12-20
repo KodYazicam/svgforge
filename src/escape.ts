@@ -5,7 +5,10 @@
 const XML_INVALID = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
 
 export function escapeXml(value: string): string {
-  return value
+  // Manifests are plain JSON: a number, boolean or object can arrive where
+  // text belongs. Coerce scalars and reject objects by name instead of
+  // failing with `value.replace is not a function`.
+  return textValue(value, "text")
     .replace(XML_INVALID, "\uFFFD")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -56,9 +59,12 @@ export function requiredList<T = unknown>(value: unknown, what: string): T[] {
 }
 
 export function svgId(seed: string, suffix = "g"): string {
-  const safe = seed.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "card";
+  // Same as escapeXml: a manifest can put a number or object where the id
+  // seed belongs, and `seed.replace` would throw a bare TypeError.
+  const text = textValue(seed, "id");
+  const safe = text.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "card";
   let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
   return `${suffix}-${safe}-${hash.toString(16)}`;
 }
 

@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface DividerOptions extends BaseCardOptions {
   label?: string;
@@ -10,10 +10,11 @@ export function divider(options: DividerOptions): string {
   const height = options.height ?? 40;
   const sans = fontStack(options.font, "sans");
   const y = Math.round(height / 2);
+  const labelText = options.label ? textValue(options.label, "divider label") : "";
   let inner: string;
-  if (options.label) {
-    const label = escapeXml(options.label);
-    const half = Math.ceil(options.label.length * 4.2 + 18);
+  if (labelText) {
+    const label = escapeXml(labelText);
+    const half = Math.ceil(labelText.length * 4.2 + 18);
     const gap = 14;
     // A long label can outgrow the card; a negative width is invalid SVG.
     const side = Math.max(0, width / 2 - half - gap);
@@ -33,5 +34,5 @@ export function divider(options: DividerOptions): string {
   <rect x="${side + accent}" y="${y - 1}" width="${side}" height="2" fill="${theme.line}"/>
 `;
   }
-  return wrap(options.label ?? "divider", inner, width, height, options);
+  return wrap(labelText || "divider", inner, width, height, options);
 }

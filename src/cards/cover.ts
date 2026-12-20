@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, requiredText, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, requiredText, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface CoverOptions extends BaseCardOptions {
   kicker?: string;
@@ -24,7 +24,7 @@ export function cover(options: CoverOptions): string {
   <rect width="${width}" height="${height}" rx="${options.radius ?? 24}" fill="${options.flat ? theme.bg : `url(#${gid})`}"/>
   <circle cx="${width - 90}" cy="70" r="120" fill="${theme.accent}" fill-opacity="0.16"/>
   <circle cx="80" cy="${height - 20}" r="70" fill="${theme.accent2}" fill-opacity="0.18"/>
-  <text x="48" y="${height * 0.38}" fill="${theme.accent}" font-family="${sans}" font-size="14" letter-spacing="3">${escapeXml((options.kicker ?? "").toUpperCase())}</text>
+  <text x="48" y="${height * 0.38}" fill="${theme.accent}" font-family="${sans}" font-size="14" letter-spacing="3">${escapeXml(textValue(options.kicker, "cover kicker").toUpperCase())}</text>
   <text x="48" y="${height * 0.56}" fill="${theme.text}" font-family="${sans}" font-size="48" font-weight="800">${escapeXml(title)}</text>
   <text x="48" y="${height * 0.72}" fill="${theme.muted}" font-family="${sans}" font-size="18">${escapeXml(options.subtitle ?? "")}</text>
 `;

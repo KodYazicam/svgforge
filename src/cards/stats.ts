@@ -16,14 +16,17 @@ export function stats(options: StatsOptions): string {
   const radius = options.radius ?? 16;
   const mono = fontStack(options.font, "mono");
   const sans = fontStack(options.font, "sans");
-  const rows = requiredList<StatItem>(options.items, "stats items");
+  const rows = requiredList<StatItem>(options.items, "stats items").map((item) => ({
+    label: textValue(item?.label, "stats item label"),
+    value: textValue(item?.value, "stats item value"),
+  }));
   const height = options.height ?? 64 + rows.length * 36;
   const body = rows
     .map((item, i) => {
       const y = 70 + i * 36;
       return `
   <text x="28" y="${y}" fill="${theme.muted}" font-family="${sans}" font-size="14">${escapeXml(item.label)}</text>
-  <text x="${width - 28}" y="${y}" text-anchor="end" fill="${theme.text}" font-family="${mono}" font-size="16" font-weight="700">${escapeXml(textValue(item.value, "stats item value"))}</text>`;
+  <text x="${width - 28}" y="${y}" text-anchor="end" fill="${theme.text}" font-family="${mono}" font-size="16" font-weight="700">${escapeXml(item.value)}</text>`;
     })
     .join("");
   const inner = `

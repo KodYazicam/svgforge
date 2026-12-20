@@ -1,4 +1,4 @@
-import { cardTheme, escapeXml, fontStack, isValidColor, sliceChars, svgId, type BaseCardOptions, wrap } from "../escape.js";
+import { cardTheme, escapeXml, fontStack, isValidColor, sliceChars, svgId, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface MarkOptions extends BaseCardOptions {
   letter: string;
@@ -10,7 +10,7 @@ export function mark(options: MarkOptions): string {
   const theme = cardTheme(options);
   const size = options.width ?? 160;
   const sans = fontStack(options.font, "sans");
-  const letter = sliceChars((options.letter ?? "").trim(), 3);
+  const letter = sliceChars(textValue(options.letter, "mark letter").trim(), 3);
   if (!letter) {
     throw new Error("mark needs a letter (--letter K)");
   }
@@ -18,6 +18,9 @@ export function mark(options: MarkOptions): string {
   const gid = svgId(`${letter}|${shape}|${theme.name}`, "mark");
   let gradientStops: string;
   if (options.gradient) {
+    if (!Array.isArray(options.gradient) || options.gradient.length !== 2) {
+      throw new Error("invalid --gradient (use #rrggbb,#rrggbb)");
+    }
     const [from, to] = options.gradient;
     if (!isValidColor(from) || !isValidColor(to)) {
       throw new Error("invalid --gradient colors (use #rrggbb,#rrggbb)");
