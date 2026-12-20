@@ -138,8 +138,8 @@
     "outPath": {
       "type": "string",
       "minLength": 1,
-      "description": "Relative output path. Absolute paths, Windows drive paths, and '..' are rejected at render time.",
-      "pattern": "^(?!/)(?![A-Za-z]:[\\\\/])(?!.*\\.\\.).+$"
+      "description": "Relative output path using '/' separators. Absolute paths (including Windows drive and UNC paths), paths that resolve to the output directory itself, and '..' are rejected.",
+      "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*\\.\\.)(?!\\.?/*$).+$"
     },
     "color": {
       "type": "string",

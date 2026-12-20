@@ -671,6 +671,16 @@ describe("manifest + cli", () => {
     expect(() => safeOutputPath("/tmp/out", "../evil.svg")).toThrow(/traversal/);
   });
 
+  it("rejects Windows drive-relative, UNC and directory out paths", () => {
+    const unc = String.raw`\\server\share\evil.svg`;
+    expect(() => safeOutputPath("/tmp/out", "C:evil.svg")).toThrow(/absolute/);
+    expect(() => safeOutputPath("/tmp/out", unc)).toThrow(/absolute/);
+    expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out: "C:evil.svg" }] })).toThrow(/absolute/);
+    expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out: unc }] })).toThrow(/absolute/);
+    expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out: "." }] })).toThrow(/traversal/);
+    expect(() => safeOutputPath("/tmp/out", "./")).toThrow(/traversal/);
+  });
+
   it.skipIf(process.platform === "win32")("rejects output paths that escape through a symlink", () => {
     const dir = mkdtempSync(join(tmpdir(), "svgforge-link-"));
     const base = join(dir, "base");
@@ -783,6 +793,8 @@ describe("manifest + cli", () => {
       ["unknown top-level key", { cards: [], extra: true }, /manifest\.extra: unknown property/],
       ["invalid color", { cards: [{ type: "banner", bg: "red" }] }, /cards\[0\]\.bg/],
       ["traversal", { cards: [{ type: "banner", out: "../evil.svg" }] }, /refusing path traversal/],
+      ["directory out", { cards: [{ type: "banner", out: "." }] }, /refusing path traversal/],
+      ["windows drive out", { cards: [{ type: "banner", out: "C:evil.svg" }] }, /refusing absolute output path/],
       [
         "duplicate output",
         { cards: [{ type: "banner", out: "same.svg" }, { type: "badge", out: "same.svg" }] },
