@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.23] - 2026-12-21
+
+### Fixed
+
+- A non-string `theme` (e.g. `{"toString": null}`) no longer crashes with
+  `TypeError: Cannot convert object to primitive value`. `resolveTheme()` only
+  looks up string keys, and `render`/`validate`/`preview` report non-string
+  manifest and card themes with their path (`manifest.theme`,
+  `manifest.cards[n].theme`).
+
 ## [2.7.22] - 2026-12-21
 
 ### Fixed
