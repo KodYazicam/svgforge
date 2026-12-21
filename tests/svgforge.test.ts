@@ -382,12 +382,23 @@ describe("manifest schema", () => {
     const out = new RegExp(schema.$defs.outPath.pattern);
     expect(out.test("banner.svg")).toBe(true);
     expect(out.test("nested/hero.svg")).toBe(true);
+    // Names that merely contain dots are not parent components.
+    expect(out.test("v1..2.svg")).toBe(true);
+    expect(out.test("nested/..hidden.svg")).toBe(true);
+    expect(out.test("..hidden.svg")).toBe(true);
     expect(out.test("nested/hero.svg/")).toBe(false);
     expect(out.test("nested/")).toBe(false);
+    expect(out.test("..")).toBe(false);
     expect(out.test("../evil.svg")).toBe(false);
+    expect(out.test("..\\evil.svg")).toBe(false);
+    expect(out.test(".. ")).toBe(false);
+    expect(out.test(". .")).toBe(false);
     expect(out.test("nested/../evil.svg")).toBe(false);
     expect(out.test("/etc/passwd.svg")).toBe(false);
     expect(out.test("C:\\evil.svg")).toBe(false);
+    // The parent-component check must stay linear on long dot runs.
+    expect(out.test(`a/${".".repeat(50_000)}x/b.svg`)).toBe(true);
+    expect(out.test(`a/${".".repeat(50_000)}/b.svg`)).toBe(false);
 
     const demo = JSON.parse(readFileSync(join(root, "examples", "demo.json"), "utf8")) as {
       cards: Array<{ type: string; out?: string }>;
@@ -705,10 +716,13 @@ describe("manifest + cli", () => {
     });
     expect(out.map((item) => item.file)).toEqual(["v1..2.svg", "nested/..hidden.svg"]);
     expect(safeOutputPath("/tmp/out", "v1..2.svg")).toBe("/tmp/out/v1..2.svg");
+    // A leading ".." is a normal name, not a parent component.
+    expect(safeOutputPath("/tmp/out", "..hidden.svg")).toBe("/tmp/out/..hidden.svg");
+    expect(safeOutputPath("/tmp/out", "..hidden/icon.svg")).toBe("/tmp/out/..hidden/icon.svg");
   });
 
   it("still rejects a real parent-directory component in out", () => {
-    for (const out of ["a/../b.svg", "..\\evil.svg", "nested/.. ", "a/.. /b.svg"]) {
+    for (const out of ["..", "../evil.svg", "a/../b.svg", "..\\evil.svg", "nested/.. ", "a/.. /b.svg"]) {
       expect(() => safeOutputPath("/tmp/out", out)).toThrow(/traversal/);
     }
   });

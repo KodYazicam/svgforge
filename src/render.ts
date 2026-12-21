@@ -392,15 +392,18 @@ export function safeOutputPath(baseDir: string, file: string): string {
   if (problem) throw outputPathError(file, problem);
   const base = resolve(baseDir);
   const target = resolve(base, file);
+  // A real parent component is a whole ".." segment. `startsWith("..")` would
+  // also reject ordinary names like "..hidden.svg", which every platform
+  // allows and outputPathProblem() accepts.
   const rel = relative(base, target);
-  if (!rel || rel.startsWith("..") || rel.split(sep).includes("..") || isAbsolute(rel)) {
+  if (!rel || rel.split(sep).includes("..") || isAbsolute(rel)) {
     throw new Error(`refusing path traversal in out: ${file}`);
   }
   // A symlink inside base can still point outside it, so check the real paths.
   const realBase = realpathLoose(base);
   const realTarget = realpathLoose(target);
   const realRel = relative(realBase, realTarget);
-  if (!realRel || realRel.startsWith("..") || realRel.split(sep).includes("..") || isAbsolute(realRel)) {
+  if (!realRel || realRel.split(sep).includes("..") || isAbsolute(realRel)) {
     throw new Error(`refusing symlink escape in out: ${file}`);
   }
   return target;
