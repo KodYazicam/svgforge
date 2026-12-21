@@ -311,9 +311,21 @@ const WINDOWS_RESERVED_NAMES = new Set([
   ...Array.from({ length: 9 }, (_, index) => `LPT${index + 1}`),
 ]);
 
+/**
+ * Drop trailing dots and spaces, which Windows (and default macOS volumes)
+ * ignore in path components. A `/[. ]+$/` regex backtracks polynomially on a
+ * long run of dots/spaces, so walk the string from the end instead: `out` is
+ * library input and may be arbitrarily long.
+ */
+function trimTrailingDotsSpaces(component: string): string {
+  let end = component.length;
+  while (end > 0 && (component[end - 1] === "." || component[end - 1] === " ")) end -= 1;
+  return component.slice(0, end);
+}
+
 /** `name.ext` -> `NAME`: Windows ignores a trailing dot/space and any extension. */
 function isReservedComponent(component: string): boolean {
-  const stem = component.replace(/[. ]+$/, "").split(".")[0];
+  const stem = trimTrailingDotsSpaces(component).split(".")[0];
   return WINDOWS_RESERVED_NAMES.has(stem.toUpperCase());
 }
 
@@ -351,7 +363,7 @@ function outputPathKey(file: string): string {
   return posix
     .normalize(file.normalize("NFC").replaceAll("\\", "/"))
     .split("/")
-    .map((part) => part.replace(/[. ]+$/, ""))
+    .map((part) => trimTrailingDotsSpaces(part))
     .filter((part) => part !== "")
     .join("/")
     .toLowerCase();

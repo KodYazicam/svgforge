@@ -869,6 +869,20 @@ describe("manifest + cli", () => {
     }
   });
 
+  it("handles long trailing dot/space runs in out without backtracking", () => {
+    // A /[. ]+$/ regex backtracks polynomially here; this must stay linear.
+    const pad = " ".repeat(200_000);
+    expect(() => safeOutputPath("/tmp/out", `CON${pad}`)).toThrow(/reserved device name/);
+    expect(() =>
+      renderManifest({
+        cards: [
+          { type: "banner", title: "a", out: "icon.svg" },
+          { type: "badge", label: "b", value: "c", out: `icon.svg${pad}` },
+        ],
+      }),
+    ).toThrow(/duplicate output path/);
+  });
+
   it("reports unstringifiable manifest values instead of crashing", () => {
     const hostile = { toString: null, valueOf: null };
     expect(() => renderCard({ type: hostile } as unknown as Card)).toThrow(/unknown card type/);
