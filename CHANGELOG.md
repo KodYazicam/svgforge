@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.25] - 2026-12-21
+
+### Fixed
+
+- `out` file names that merely contain dots (for example `v1..2.svg` or
+  `nested/..hidden.svg`) are no longer refused as path traversal. Only a real
+  parent-directory component (`..`, including the Windows `.. ` spelling) is
+  rejected, so `validate` and `render` still confine every output to the
+  destination directory.
+
 ## [2.7.24] - 2026-12-21
 
 ### Fixed

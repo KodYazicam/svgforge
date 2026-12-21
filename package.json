@@ -1,6 +1,6 @@
 {
   "name": "@kodyazicam/svgforge",
-  "version": "2.7.24",
+  "version": "2.7.25",
   "publishConfig": {
     "access": "public"
   },
