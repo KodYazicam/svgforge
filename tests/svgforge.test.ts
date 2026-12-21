@@ -1232,6 +1232,33 @@ describe("manifest + cli", () => {
     expect(readFileSync(join(dir, "draft.svg"), "utf8")).toContain("-draft");
   });
 
+  it("rejects unknown flags instead of silently ignoring them", () => {
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-unknown-"));
+    const manifest = join(dir, "m.json");
+    writeFileSync(manifest, JSON.stringify({ cards: [{ type: "banner", title: "x", out: "x.svg" }] }));
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(run(["banner", "--titel", "Typo"])).toBe(1);
+      expect(error).toHaveBeenCalledWith("unknown flag: --titel");
+      expect(run(["progress", "--value", "50", "--valeu", "80"])).toBe(1);
+      // A flag that exists on another card is still unknown here.
+      expect(run(["stats", "--item", "A=1", "--animate"])).toBe(1);
+      expect(run(["demo", "-o", join(dir, "demo"), "--bogus"])).toBe(1);
+      expect(run(["render", manifest, "-o", join(dir, "out"), "--bogus"])).toBe(1);
+      // Repeated flags and dash-prefixed values are still accepted.
+      expect(run(["banner", "--title", "a", "--title", "b", "-o", join(dir, "a.svg")])).toBe(0);
+      expect(run(["banner", "--title", "-draft", "-o", join(dir, "b.svg")])).toBe(0);
+      // --help after a card command prints the help instead of rendering.
+      log.mockClear();
+      expect(run(["banner", "--help"])).toBe(0);
+      expect(log.mock.calls.flat().join("\n")).toContain("Usage:");
+    } finally {
+      log.mockRestore();
+      error.mockRestore();
+    }
+  });
+
   it("renders the extra card types and rejects bad input", () => {
     expect(counter({ title: "downloads", value: 1337, suffix: "/mo" })).toContain("1337/mo");
     expect(counter({ value: "1.2k" })).toContain("1.2k");
