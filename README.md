@@ -324,7 +324,7 @@ The manifest shape is published as JSON Schema 2020-12 at [`schema/svgforge.sche
 svgforge render profile.json -o ./assets --set tool=myapp
 ```
 
-Check a manifest before rendering or in CI. `validate` writes nothing and exits 1 on the first problem:
+Check a manifest before rendering or in CI. `validate` writes nothing and exits 1 when the manifest has problems:
 
 ```bash
 svgforge validate svgforge.json
@@ -350,7 +350,7 @@ Two cards may not write the same file: `render` fails with `duplicate output pat
 
 ## Path confinement
 
-`{{var}}` substitution runs first. The path check then runs on the substituted `out` value. Values that contain `..`, that are absolute (`/etc/cron.d/pwn.svg`), that end with a separator (`icons/` names a directory, not a file), that use a Windows reserved device name (`CON.svg`, `nested/aux`, `com1.txt`), or that would resolve outside `-o` are **rejected**. `links` only accepts `http(s)` urls. If you find a bypass, see [SECURITY.md](./SECURITY.md).
+`{{var}}` substitution runs first. The path check then runs on the substituted `out` value. Values that have a parent-directory component (`..`, including the Windows `.. ` spelling), are absolute (`/etc/cron.d/pwn.svg`, `C:icon.svg`, `\\server\share\icon.svg`), end with a separator (`icons/` names a directory, not a file), use a Windows reserved device name (`CON.svg`, `nested/aux`, `com1.txt`), contain control characters or line separators, or would resolve outside `-o` are **rejected**. Names that merely contain dots (`v1..2.svg`, `..hidden.svg`) are ordinary file names and stay allowed. `links` only accepts `http(s)` urls. If you find a bypass, see [SECURITY.md](./SECURITY.md).
 
 ## Library
 

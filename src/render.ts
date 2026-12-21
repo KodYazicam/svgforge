@@ -295,7 +295,16 @@ function realpathLoose(path: string): string {
  * output directory on Windows. They are rejected on every platform so a
  * manifest validated on one OS cannot escape on another.
  */
-type OutputPathProblem = "absolute" | "directory" | "reserved" | "traversal";
+type OutputPathProblem = "absolute" | "control" | "directory" | "reserved" | "traversal";
+
+/**
+ * ASCII control characters (including NUL, CR and LF), DEL and the Unicode
+ * line separators are never valid in a file name on Windows and can break
+ * one-file-per-line output or inject lines into logs. They also made `render`
+ * and the published schema disagree, because the schema's `.` excludes line
+ * terminators while `render` accepted any string.
+ */
+const CONTROL_CHARS = /[\u0000-\u001F\u007F\u2028\u2029]/;
 
 /**
  * Device names Windows reserves in every directory, with or without an
@@ -345,7 +354,9 @@ function isParentComponent(component: string): boolean {
 }
 
 function outputPathProblem(file: string): OutputPathProblem | undefined {
-  if (!file || file.includes("\0") || posix.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.startsWith("\\")) {
+  if (!file) return "absolute";
+  if (CONTROL_CHARS.test(file)) return "control";
+  if (posix.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.startsWith("\\")) {
     return "absolute";
   }
   // Only a real parent component escapes: "v1..2.svg" or "..hidden/x.svg"
@@ -363,6 +374,7 @@ function outputPathProblem(file: string): OutputPathProblem | undefined {
 
 function outputPathError(file: string, problem: OutputPathProblem): Error {
   if (problem === "absolute") return new Error(`refusing absolute output path: ${file}`);
+  if (problem === "control") return new Error(`refusing control characters in out: ${JSON.stringify(file)}`);
   if (problem === "directory") return new Error(`refusing directory output path: ${file} (out must name a file)`);
   if (problem === "reserved") return new Error(`refusing reserved device name in out: ${file} (Windows cannot create it)`);
   return new Error(`refusing path traversal in out: ${file}`);
