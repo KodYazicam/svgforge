@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.24] - 2026-12-21
+
+### Fixed
+
+- `terminal` `prompt` and `mark` `shape` no longer crash with a bare
+  `TypeError: Cannot convert object to primitive value` when a manifest passes
+  an object. Both are coerced with `textValue()` now: objects are rejected by
+  field name (`terminal prompt must be text`, `mark shape must be text`), while
+  the `"$"` / `"squircle"` defaults and scalar values keep working.
+
 ## [2.7.23] - 2026-12-21
 
 ### Fixed
