@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.21] - 2026-12-21
+
+### Fixed
+
+- Duplicate `out` detection now also folds Unicode normalization (NFC), so
+  `café.svg` spelled NFC and NFD is rejected as the same file on default macOS
+  volumes, and trims trailing dots/spaces per component, which Windows ignores
+  (`icon.svg.` and `icon.svg ` collide with `icon.svg`).
+- Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`,
+  `LPT1-9`, with or without an extension) are rejected in any `out` path
+  component with `refusing reserved device name in out: ...`, in both
+  `validate` and `render`, instead of failing mid-run with a raw OS error.
+
 ## [2.7.20] - 2026-12-20
 
 ### Fixed
