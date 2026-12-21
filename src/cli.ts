@@ -153,11 +153,32 @@ function flagLike(token: string | undefined): boolean {
   return /^--[A-Za-z]/.test(token) || token === "-o" || token === "-f" || token === "-h" || token === "-v";
 }
 
+/**
+ * Which argv tokens a command consumed. Card handlers read their flags through
+ * take/takeAll/has; a flag-shaped token that none of them consumed is a typo,
+ * not an option to ignore. `run` starts tracking before dispatching and
+ * `assertNoUnknownFlags` checks the remainder before anything is written.
+ */
+let tracking: { args: string[]; used: Set<number> } | undefined;
+
+function beginTracking(args: string[]): void {
+  tracking = { args, used: new Set() };
+}
+
+/** Mark every occurrence of a flag, so repeating a flag keeps working. */
+function markFlag(args: string[], name: string): void {
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === name) tracking?.used.add(i);
+  }
+}
+
 function take(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
   if (idx < 0) return undefined;
   const value = args[idx + 1];
   if (flagLike(value)) throw new Error(`missing value for ${name}`);
+  markFlag(args, name);
+  tracking?.used.add(idx + 1);
   return value;
 }
 
@@ -167,6 +188,8 @@ function takeAll(args: string[], name: string): string[] {
     if (args[i] === name) {
       const value = args[i + 1];
       if (flagLike(value)) throw new Error(`missing value for ${name}`);
+      tracking?.used.add(i);
+      tracking?.used.add(i + 1);
       out.push(value);
       i += 1;
     }
@@ -175,7 +198,20 @@ function takeAll(args: string[], name: string): string[] {
 }
 
 function has(args: string[], name: string): boolean {
-  return args.includes(name);
+  if (!args.includes(name)) return false;
+  markFlag(args, name);
+  return true;
+}
+
+function assertNoUnknownFlags(): void {
+  if (!tracking) return;
+  const { args, used } = tracking;
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg !== undefined && arg.startsWith("-") && arg !== "-" && !used.has(index)) {
+      throw new Error(`unknown flag: ${arg}`);
+    }
+  }
 }
 
 /** Flags that consume the next argument as their value. */
@@ -291,6 +327,7 @@ function writeOut(target: string, svg: string): void {
 }
 
 function emit(svg: string, out: string | undefined, scale?: number): number {
+  assertNoUnknownFlags();
   const scaled = scale ? scaleSvg(svg, scale) : svg;
   if (out) writeOut(out, scaled);
   else process.stdout.write(scaled);
@@ -531,6 +568,13 @@ export function run(argv: string[], options: RunOptions = {}): number {
       console.log(`outputs: ${result.outputs.join(", ") || "none"}`);
       return 0;
     }
+    // `--help` after a card command should show help, not render a card.
+    const cardCommand = (CARD_TYPES as readonly string[]).includes(cmd);
+    if ((cardCommand || cmd === "render" || cmd === "demo") && (argv.includes("--help") || argv.includes("-h"))) {
+      console.log(help());
+      return 0;
+    }
+    beginTracking(argv);
     const common = parseCommon(argv);
     if (cmd === "banner") {
       const gradient = take(argv, "--gradient");
@@ -980,6 +1024,7 @@ export function run(argv: string[], options: RunOptions = {}): number {
         ...manifest,
         vars: { ...(manifest.vars ?? {}), ...cliVars },
       };
+      assertNoUnknownFlags();
       const dir = resolve(common.out ?? ".");
       mkdirSync(dir, { recursive: true });
       for (const item of renderManifest(merged)) {
@@ -991,6 +1036,7 @@ export function run(argv: string[], options: RunOptions = {}): number {
       return 0;
     }
     if (cmd === "demo") {
+      assertNoUnknownFlags();
       const dir = resolve(common.out ?? "svgforge-demo");
       mkdirSync(dir, { recursive: true });
       for (const item of demoCards(common)) {
