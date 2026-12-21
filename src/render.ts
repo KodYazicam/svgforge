@@ -433,6 +433,11 @@ export function prepareManifest(manifest: Manifest): PreparedCard[] {
     throw new ManifestError("manifest must contain a cards array", "manifest.cards");
   }
   checkVars(manifest.vars);
+  // A JSON theme can be an object with a broken toString; resolveTheme would
+  // fall back for it, but a typo'd manifest should be reported, not guessed.
+  if (manifest.theme !== undefined && typeof manifest.theme !== "string") {
+    throw new ManifestError(`manifest theme must be a string, got: ${describeType(manifest.theme)}`, "manifest.theme");
+  }
   const prepared = manifest.cards.map((card, index) => {
     if (!card || typeof card !== "object" || !("type" in card)) {
       throw new ManifestError(`card ${index + 1} is missing type`, `manifest.cards[${index}]`);
@@ -441,6 +446,9 @@ export function prepareManifest(manifest: Manifest): PreparedCard[] {
       throw new ManifestError(`card ${index + 1} out must be a string`, `manifest.cards[${index}].out`);
     }
     const resolved = substituteVars(card, manifest.vars);
+    if (resolved.theme !== undefined && typeof resolved.theme !== "string") {
+      throw new ManifestError(`card ${index + 1} theme must be a string, got: ${describeType(resolved.theme)}`, `manifest.cards[${index}].theme`);
+    }
     const type = (resolved as { type?: unknown }).type;
     if (!CARD_TYPE_SET.has(describeType(type))) {
       throw new ManifestError(`card ${index + 1} has unknown type: ${describeType(type)}`, `manifest.cards[${index}].type`);

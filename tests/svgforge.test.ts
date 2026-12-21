@@ -34,7 +34,7 @@ import { callout } from "../src/cards/callout.js";
 import { checklist } from "../src/cards/checklist.js";
 import { profile } from "../src/cards/profile.js";
 import { social } from "../src/cards/social.js";
-import { renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
+import { ManifestError, renderManifest, renderCard, safeOutputPath, substituteVars, CARD_TYPES, type Card, type Manifest } from "../src/render.js";
 import { rating } from "../src/cards/rating.js";
 import { compare } from "../src/cards/compare.js";
 import { escapeXml, THEMES, resolveTheme, applyOverrides, isValidColor, mixHex, seededRandom, scaleSvg, extent, wrapLines, sliceChars, shadowFilter, shadowAttr, approxTextWidth, contrastRatio, relativeLuminance, cardTheme, clearThemeCache, themeCacheSize, THEME_OVERRIDE_CACHE_LIMIT } from "../src/escape.js";
@@ -425,6 +425,7 @@ describe("themes and overrides", () => {
   it("ignores inherited Object.prototype members as themes or vars", () => {
     expect(resolveTheme("constructor")).toBe(THEMES.midnight);
     expect(resolveTheme("__proto__")).toBe(THEMES.midnight);
+    expect(resolveTheme({ toString: null } as unknown as string)).toBe(THEMES.midnight);
     expect(substituteVars("{{constructor}} {{toString}}", { x: 1 })).toBe("{{constructor}} {{toString}}");
     expect(substituteVars("{{x}}", { x: "ok" })).toBe("ok");
   });
@@ -804,6 +805,20 @@ describe("manifest + cli", () => {
     ).toHaveLength(2);
   });
 
+  it("rejects non-string themes with a named manifest error", () => {
+    const hostile = { toString: null } as unknown as string;
+    const themeError = (manifest: Manifest): ManifestError => {
+      try {
+        renderManifest(manifest);
+      } catch (error) {
+        return error as ManifestError;
+      }
+      throw new Error("renderManifest should have thrown");
+    };
+    expect(themeError({ theme: hostile, cards: [{ type: "banner", title: "x" }] }).path).toBe("manifest.theme");
+    expect(themeError({ cards: [{ type: "banner", title: "x", theme: hostile }] }).path).toBe("manifest.cards[0].theme");
+  });
+
   it("rejects output paths that collide on Windows or case-insensitive volumes", () => {
     expect(() =>
       renderManifest({
@@ -970,6 +985,16 @@ describe("manifest + cli", () => {
         "unknown card theme",
         { cards: [{ type: "banner", title: "x", theme: "nope" }] },
         /cards\[0\]\.theme: unknown theme "nope"/,
+      ],
+      [
+        "non-string manifest theme",
+        { theme: { toString: null }, cards: [{ type: "banner", title: "x" }] },
+        /manifest\.theme: manifest theme must be a string/,
+      ],
+      [
+        "non-string card theme",
+        { cards: [{ type: "banner", title: "x", theme: { toString: null } }] },
+        /cards\[0\]\.theme: card 1 theme must be a string/,
       ],
     ];
     try {
