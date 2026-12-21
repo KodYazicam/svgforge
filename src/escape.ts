@@ -427,7 +427,9 @@ export function themeCacheSize(): number {
 
 export function resolveTheme(name?: string): Theme {
   const key = name ?? "midnight";
-  const theme = Object.hasOwn(THEMES, key) ? THEMES[key] : undefined;
+  // Manifests are plain JSON: a theme can arrive as an object with a broken
+  // toString. Coercing it as a property key would throw a bare TypeError.
+  const theme = typeof key === "string" && Object.hasOwn(THEMES, key) ? THEMES[key] : undefined;
   return theme ?? THEMES.midnight;
 }
 
