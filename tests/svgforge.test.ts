@@ -696,6 +696,23 @@ describe("manifest + cli", () => {
     expect(() => safeOutputPath("/tmp/out", "../evil.svg")).toThrow(/traversal/);
   });
 
+  it("allows harmless dots inside an out file name", () => {
+    const out = renderManifest({
+      cards: [
+        { type: "banner", title: "a", out: "v1..2.svg" },
+        { type: "badge", label: "b", value: "c", out: "nested/..hidden.svg" },
+      ],
+    });
+    expect(out.map((item) => item.file)).toEqual(["v1..2.svg", "nested/..hidden.svg"]);
+    expect(safeOutputPath("/tmp/out", "v1..2.svg")).toBe("/tmp/out/v1..2.svg");
+  });
+
+  it("still rejects a real parent-directory component in out", () => {
+    for (const out of ["a/../b.svg", "..\\evil.svg", "nested/.. ", "a/.. /b.svg"]) {
+      expect(() => safeOutputPath("/tmp/out", out)).toThrow(/traversal/);
+    }
+  });
+
   it("rejects Windows drive-relative, UNC and directory out paths", () => {
     const unc = String.raw`\\server\share\evil.svg`;
     expect(() => safeOutputPath("/tmp/out", "C:evil.svg")).toThrow(/absolute/);
