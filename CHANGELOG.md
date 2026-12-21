@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.22] - 2026-12-21
+
+### Fixed
+
+- `out` path identity and Windows reserved-name checks trim trailing dots/spaces
+  in linear time instead of with a backtracking regex, so a path component with
+  a very long run of dots or spaces can no longer stall `validate` or `render`
+  (CodeQL `js/polynomial-redos`).
+
 ## [2.7.21] - 2026-12-21
 
 ### Fixed
