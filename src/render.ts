@@ -329,11 +329,29 @@ function isReservedComponent(component: string): boolean {
   return WINDOWS_RESERVED_NAMES.has(stem.toUpperCase());
 }
 
+/**
+ * A component that only consists of dots and trailing spaces, with at least
+ * two dots, names the parent directory (POSIX `..`, and Windows strips the
+ * trailing dots/spaces first). A single dot is the current directory and is
+ * harmless. Names with other characters (`v1..2.svg`, `..hidden`) are safe.
+ */
+function isParentComponent(component: string): boolean {
+  if (trimTrailingDotsSpaces(component) !== "") return false;
+  let dots = 0;
+  for (const char of component) {
+    if (char === ".") dots += 1;
+  }
+  return dots >= 2;
+}
+
 function outputPathProblem(file: string): OutputPathProblem | undefined {
   if (!file || file.includes("\0") || posix.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.startsWith("\\")) {
     return "absolute";
   }
-  if (file.includes("..")) return "traversal";
+  // Only a real parent component escapes: "v1..2.svg" or "..hidden/x.svg"
+  // are ordinary names. Windows ignores trailing dots/spaces, so ".. " still
+  // names the parent directory there.
+  if (file.split(/[\\/]+/).some(isParentComponent)) return "traversal";
   // "." and "./" resolve to the output directory itself, which is not a file.
   if (!posix.relative("/__svgforge_out__", posix.resolve("/__svgforge_out__", file))) return "traversal";
   // A trailing separator names a directory. resolve() strips it, so "x.svg/"
