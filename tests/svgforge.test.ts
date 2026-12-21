@@ -399,6 +399,10 @@ describe("manifest schema", () => {
     // The parent-component check must stay linear on long dot runs.
     expect(out.test(`a/${".".repeat(50_000)}x/b.svg`)).toBe(true);
     expect(out.test(`a/${".".repeat(50_000)}/b.svg`)).toBe(false);
+    // Control characters and line separators are refused by the schema too.
+    for (const bad of ["a\nb.svg", "a\rb.svg", "a\tb.svg", "a\u0000b.svg", "a\u007fb.svg", "a\u2028b.svg", "a\u2029b.svg"]) {
+      expect(out.test(bad), JSON.stringify(bad)).toBe(false);
+    }
 
     const demo = JSON.parse(readFileSync(join(root, "examples", "demo.json"), "utf8")) as {
       cards: Array<{ type: string; out?: string }>;
@@ -753,6 +757,36 @@ describe("manifest + cli", () => {
     expect(report.errors).toEqual([
       { path: "manifest.cards[0].out", message: "refusing directory output path: nested/ (out must name a file)" },
     ]);
+  });
+
+  it("rejects control characters and line separators in out the same way validate does", () => {
+    const bad = ["a\nb.svg", "a\rb.svg", "a\tb.svg", "a\u0000b.svg", "a\u007fb.svg", "a\u2028b.svg", "a\u2029b.svg"];
+    for (const out of bad) {
+      expect(() => safeOutputPath("/tmp/out", out), JSON.stringify(out)).toThrow(/control characters/);
+      expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out }] })).toThrow(/control characters/);
+      const report = inspectManifest({ cards: [{ type: "banner", title: "x", out }] });
+      expect(report.ok).toBe(false);
+      expect(report.errors).toEqual([
+        {
+          path: "manifest.cards[0].out",
+          message: `refusing control characters in out: ${JSON.stringify(out)}`,
+        },
+      ]);
+    }
+    // The error names the value safely instead of echoing a raw newline/tab.
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-control-"));
+    const manifest = join(dir, "m.json");
+    writeFileSync(manifest, JSON.stringify({ cards: [{ type: "banner", title: "x", out: "a\nb.svg" }] }));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(run(["validate", manifest])).toBe(1);
+      expect(error.mock.calls.at(-1)?.join(" ")).toMatch(/control characters/);
+      const outDir = join(dir, "out");
+      expect(run(["render", manifest, "-o", outDir])).toBe(1);
+      expect(existsSync(outDir) ? readdirSync(outDir) : []).toEqual([]);
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it.skipIf(process.platform === "win32")("rejects output paths that escape through a symlink", () => {

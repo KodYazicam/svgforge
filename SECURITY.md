@@ -4,7 +4,7 @@ svgforge generates SVG files on disk. It does not fetch GitHub stats and does no
 
 ## Path confinement
 
-`svgforge render manifest.json -o DIR` will **refuse** `out` values that contain `..` or are absolute. Do not feed an untrusted manifest to `render` on a machine where writing outside `DIR` would matter — and if you find a bypass, report it.
+`svgforge render manifest.json -o DIR` will **refuse** `out` values with a parent-directory component (`..`, including the Windows `.. ` spelling), absolute paths, control characters or line separators. Names that merely contain dots (`v1..2.svg`, `..hidden.svg`) are ordinary files inside `DIR`. Do not feed an untrusted manifest to `render` on a machine where writing outside `DIR` would matter — and if you find a bypass, report it.
 
 User strings (titles, labels, terminal lines) are XML-escaped (`& < > " '`).
 
