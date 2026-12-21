@@ -1296,6 +1296,19 @@ describe("manifest + cli", () => {
     expect(() => mark({ letter: "K", gradient: [1, 2] as unknown as [string, string] })).toThrow(/invalid --gradient/);
   });
 
+  it("names prompt and shape when a non-primitive value reaches them", () => {
+    // Both fields are optional and absent from the demo manifest, so the
+    // generic hostile-value sweeps never probed them. They used to coerce
+    // before checking: startsWith() with ToString, and a template literal.
+    const hostile = { toString: null, valueOf: null };
+    expect(() => terminal({ lines: ["$ x"], prompt: hostile as unknown as string })).toThrow(/terminal prompt must be text/);
+    expect(() => mark({ letter: "K", shape: hostile as unknown as string })).toThrow(/mark shape must be text/);
+    // Scalars are still coerced and the defaults are unchanged.
+    expect(terminal({ lines: ["5 x"], prompt: 5 as unknown as string })).toContain(">5 x</text>");
+    expect(terminal({ lines: ["$ x"], prompt: undefined })).toBe(terminal({ lines: ["$ x"] }));
+    expect(mark({ letter: "K", shape: "circle" })).toContain("<circle");
+  });
+
   it("never leaks a raw TypeError for a non-text field in any card", () => {
     const root = process.cwd();
     const demo = JSON.parse(readFileSync(join(root, "examples", "demo.json"), "utf8")) as Manifest;
