@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.27] - 2026-12-21
+
+### Fixed
+
+- Card commands reject unknown flags instead of silently ignoring them: a
+  typo such as `svgforge banner --titel Hello` now exits 1 with
+  `unknown flag: --titel` instead of rendering a different card. Repeated
+  flags and dash-prefixed values keep working, and `--help` after a card
+  command prints the help.
+
 ## [2.7.26] - 2026-12-21
 
 ### Fixed
