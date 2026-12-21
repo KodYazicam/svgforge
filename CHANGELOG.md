@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.26] - 2026-12-21
+
+### Fixed
+
+- `out` names that merely start with dots (for example `..hidden.svg`) are no
+  longer refused as path traversal. Only a real parent-directory component is
+  rejected, and the `realpath` check still confines every output to the
+  destination directory.
+- The published manifest schema no longer rejects `out` names that merely
+  contain dots (`v1..2.svg`, `nested/..hidden.svg`), so `svgforge validate`
+  agrees with `svgforge render`.
+
 ## [2.7.25] - 2026-12-21
 
 ### Fixed
