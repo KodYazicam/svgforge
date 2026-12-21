@@ -295,7 +295,27 @@ function realpathLoose(path: string): string {
  * output directory on Windows. They are rejected on every platform so a
  * manifest validated on one OS cannot escape on another.
  */
-type OutputPathProblem = "absolute" | "directory" | "traversal";
+type OutputPathProblem = "absolute" | "directory" | "reserved" | "traversal";
+
+/**
+ * Device names Windows reserves in every directory, with or without an
+ * extension (`CON.svg` and `nested/aux` are the console too), so no file with
+ * one of these stems can ever be created there.
+ */
+const WINDOWS_RESERVED_NAMES = new Set([
+  "CON",
+  "PRN",
+  "AUX",
+  "NUL",
+  ...Array.from({ length: 9 }, (_, index) => `COM${index + 1}`),
+  ...Array.from({ length: 9 }, (_, index) => `LPT${index + 1}`),
+]);
+
+/** `name.ext` -> `NAME`: Windows ignores a trailing dot/space and any extension. */
+function isReservedComponent(component: string): boolean {
+  const stem = component.replace(/[. ]+$/, "").split(".")[0];
+  return WINDOWS_RESERVED_NAMES.has(stem.toUpperCase());
+}
 
 function outputPathProblem(file: string): OutputPathProblem | undefined {
   if (!file || file.includes("\0") || posix.isAbsolute(file) || /^[A-Za-z]:/.test(file) || file.startsWith("\\")) {
@@ -307,25 +327,34 @@ function outputPathProblem(file: string): OutputPathProblem | undefined {
   // A trailing separator names a directory. resolve() strips it, so "x.svg/"
   // would write the file "x.svg" and silently overwrite another card's output.
   if (/[\\/]$/.test(file)) return "directory";
+  if (file.split(/[\\/]+/).some(isReservedComponent)) return "reserved";
   return undefined;
 }
 
 function outputPathError(file: string, problem: OutputPathProblem): Error {
   if (problem === "absolute") return new Error(`refusing absolute output path: ${file}`);
   if (problem === "directory") return new Error(`refusing directory output path: ${file} (out must name a file)`);
+  if (problem === "reserved") return new Error(`refusing reserved device name in out: ${file} (Windows cannot create it)`);
   return new Error(`refusing path traversal in out: ${file}`);
 }
 
 /**
  * Comparison key for `out` values. Two entries that differ only in separator
- * style (`icons/a.svg` vs `icons\\a.svg`) or letter case name the same file on
+ * style (`icons/a.svg` vs `icons\\a.svg`), letter case, Unicode normalization
+ * (`café.svg` NFC vs NFD) or trailing dots/spaces name the same file on
  * Windows and on a default macOS volume; treating them as distinct would let
  * the second card silently overwrite the first when rendered there. Keying on
  * the most restrictive platform keeps `validate` and `render` consistent
  * everywhere.
  */
 function outputPathKey(file: string): string {
-  return posix.normalize(file.replaceAll("\\", "/")).toLowerCase();
+  return posix
+    .normalize(file.normalize("NFC").replaceAll("\\", "/"))
+    .split("/")
+    .map((part) => part.replace(/[. ]+$/, ""))
+    .filter((part) => part !== "")
+    .join("/")
+    .toLowerCase();
 }
 
 export function safeOutputPath(baseDir: string, file: string): string {
