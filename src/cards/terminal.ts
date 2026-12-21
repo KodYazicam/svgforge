@@ -1,4 +1,4 @@
-import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textEntry, type BaseCardOptions, wrap } from "../escape.js";
+import { borderAttr, cardTheme, escapeXml, fontStack, requiredList, textEntry, textValue, type BaseCardOptions, wrap } from "../escape.js";
 
 export interface TerminalOptions extends BaseCardOptions {
   title?: string;
@@ -16,7 +16,11 @@ export function terminal(options: TerminalOptions): string {
   const lineHeight = 22;
   const lines = requiredList(options.lines, "terminal lines").map((line) => textEntry(line, "terminal line"));
   const height = options.height ?? 72 + lines.length * lineHeight;
-  const promptMarker = options.prompt ?? "$";
+  // `line.startsWith()` coerces its argument with ToString, so a manifest
+  // object would crash with a bare TypeError. Keep the "$" default (and an
+  // explicit "" meaning every line is a prompt), but reject objects by name.
+  const promptMarker =
+    options.prompt === undefined || options.prompt === null ? "$" : textValue(options.prompt, "terminal prompt");
   const body = lines
     .map((line, i) => {
       const y = 68 + i * lineHeight;

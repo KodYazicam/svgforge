@@ -14,7 +14,10 @@ export function mark(options: MarkOptions): string {
   if (!letter) {
     throw new Error("mark needs a letter (--letter K)");
   }
-  const shape = options.shape ?? "squircle";
+  // Shape is interpolated into the id seed and compared to literals, so a
+  // manifest object would crash in the template literal before any check.
+  const shape =
+    options.shape === undefined || options.shape === null ? "squircle" : textValue(options.shape, "mark shape");
   const gid = svgId(`${letter}|${shape}|${theme.name}`, "mark");
   let gradientStops: string;
   if (options.gradient) {
