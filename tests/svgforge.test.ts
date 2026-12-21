@@ -821,6 +821,24 @@ describe("manifest + cli", () => {
         ],
       }),
     ).toThrow(/duplicate output path/);
+    // Windows ignores trailing dots/spaces and macOS volumes ignore Unicode
+    // normalization, so these name the same file there.
+    for (const [first, second] of [
+      ["icon.svg", "icon.svg."],
+      ["icon.svg", "icon.svg "],
+      ["Icon.svg.", "icon.svg"],
+      ["café.svg", "cafe\u0301.svg"],
+      ["icons/a.svg ", "icons/a.svg"],
+    ]) {
+      expect(() =>
+        renderManifest({
+          cards: [
+            { type: "banner", title: "a", out: first },
+            { type: "badge", label: "b", value: "c", out: second },
+          ],
+        }),
+      ).toThrow(/duplicate output path/);
+    }
     // Distinct directories stay distinct.
     expect(
       renderManifest({
@@ -830,6 +848,25 @@ describe("manifest + cli", () => {
         ],
       }),
     ).toHaveLength(2);
+  });
+
+  it("rejects Windows reserved device names in out", () => {
+    for (const out of ["CON.svg", "nested/aux", "com1.txt", "LPT9", "dir/nul.svg", "con."]) {
+      expect(() => renderManifest({ cards: [{ type: "banner", title: "x", out }] })).toThrow(/reserved device name/);
+      expect(() => safeOutputPath("/tmp/out", out)).toThrow(/reserved device name/);
+    }
+    const report = inspectManifest({ cards: [{ type: "banner", title: "x", out: "CON.svg" }] });
+    expect(report.ok).toBe(false);
+    expect(report.errors).toEqual([
+      {
+        path: "manifest.cards[0].out",
+        message: "refusing reserved device name in out: CON.svg (Windows cannot create it)",
+      },
+    ]);
+    // Names that merely start with a device name stay allowed.
+    for (const out of ["console.svg", "auxiliary/icon.svg", "com10.svg"]) {
+      expect(renderManifest({ cards: [{ type: "banner", title: "x", out }] })).toHaveLength(1);
+    }
   });
 
   it("reports unstringifiable manifest values instead of crashing", () => {

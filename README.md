@@ -346,11 +346,11 @@ Both `validate` and `render` accept `-` instead of a manifest path to read from 
 
 Per-card `theme` overrides the manifest default. If `out` is omitted, files are `banner-1.svg`, `stats-2.svg`, …
 
-Two cards may not write the same file: `render` fails with `duplicate output path "name.svg" (cards 1 and 2)` before writing anything. Paths are normalized before comparison, so `a.svg` and `./a.svg` are the same target; comparison is also case-insensitive and treats `\` as a separator, because `Icon.svg`/`icon.svg` and `icons\a.svg`/`icons/a.svg` name the same file on Windows and on default macOS volumes.
+Two cards may not write the same file: `render` fails with `duplicate output path "name.svg" (cards 1 and 2)` before writing anything. Paths are normalized before comparison, so `a.svg` and `./a.svg` are the same target; comparison is also case-insensitive, Unicode-normalized (NFC) and ignores trailing dots/spaces per component, because `Icon.svg`/`icon.svg`, `icons\a.svg`/`icons/a.svg`, `icon.svg`/`icon.svg.` and NFC/NFD spellings of `café.svg` name the same file on Windows and on default macOS volumes.
 
 ## Path confinement
 
-`{{var}}` substitution runs first. The path check then runs on the substituted `out` value. Values that contain `..`, that are absolute (`/etc/cron.d/pwn.svg`), that end with a separator (`icons/` names a directory, not a file), or that would resolve outside `-o` are **rejected**. `links` only accepts `http(s)` urls. If you find a bypass, see [SECURITY.md](./SECURITY.md).
+`{{var}}` substitution runs first. The path check then runs on the substituted `out` value. Values that contain `..`, that are absolute (`/etc/cron.d/pwn.svg`), that end with a separator (`icons/` names a directory, not a file), that use a Windows reserved device name (`CON.svg`, `nested/aux`, `com1.txt`), or that would resolve outside `-o` are **rejected**. `links` only accepts `http(s)` urls. If you find a bypass, see [SECURITY.md](./SECURITY.md).
 
 ## Library
 

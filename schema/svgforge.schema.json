@@ -138,7 +138,7 @@
     "outPath": {
       "type": "string",
       "minLength": 1,
-      "description": "Relative output path using '/' separators. Absolute paths (including Windows drive and UNC paths), paths that end with a separator (they name a directory), paths that resolve to the output directory itself, and '..' are rejected.",
+      "description": "Relative output path using '/' separators. Absolute paths (including Windows drive and UNC paths), paths that end with a separator (they name a directory), paths that resolve to the output directory itself, Windows reserved device names (CON, PRN, AUX, NUL, COM1-9, LPT1-9), and '..' are rejected.",
       "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*\\.\\.)(?!.*[\\\\/]$)(?!\\.?/*$).+$"
     },
     "color": {
