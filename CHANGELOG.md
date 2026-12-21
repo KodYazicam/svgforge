@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.28] - 2026-12-21
+
+### Fixed
+
+- `out` paths containing control characters (U+0000–U+001F), DEL or the
+  Unicode line separators (U+2028/U+2029) are now rejected by both `render`
+  and `validate` with `refusing control characters in out`, instead of
+  `render` writing unportable file names while `validate` rejected only
+  line terminators. The schema description and the README, SECURITY.md and
+  CONTRIBUTING.md path-confinement notes now match the 2.7.25+ rule: parent
+  components are refused while harmless dotted names (`v1..2.svg`,
+  `..hidden.svg`) stay allowed.
+
 ## [2.7.27] - 2026-12-21
 
 ### Fixed
