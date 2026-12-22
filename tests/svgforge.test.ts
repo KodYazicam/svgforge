@@ -1293,6 +1293,40 @@ describe("manifest + cli", () => {
     }
   });
 
+  it("rejects flags and arguments a command would silently ignore", () => {
+    const dir = mkdtempSync(join(tmpdir(), "svgforge-unused-"));
+    const manifest = join(dir, "m.json");
+    writeFileSync(manifest, JSON.stringify({ cards: [{ type: "banner", title: "x", out: "x.svg" }] }));
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      // render only supports -o/--out and --set: styles belong in the manifest.
+      expect(run(["render", manifest, "-o", join(dir, "a"), "--theme", "paper"])).toBe(1);
+      expect(error).toHaveBeenLastCalledWith("render does not accept --theme; set card styles in the manifest");
+      expect(run(["render", manifest, "-o", join(dir, "b"), "--flat"])).toBe(1);
+      expect(error).toHaveBeenLastCalledWith("render does not accept --flat; set card styles in the manifest");
+      expect(run(["render", manifest, "-o", join(dir, "c"), "--bg", "#123456"])).toBe(1);
+      expect(error).toHaveBeenLastCalledWith("render does not accept --bg; set card styles in the manifest");
+      expect(existsSync(join(dir, "a"))).toBe(false);
+      // demo applies every common flag except --scale.
+      expect(run(["demo", "-o", join(dir, "d"), "--scale", "2"])).toBe(1);
+      expect(error).toHaveBeenLastCalledWith("demo does not accept --scale");
+      expect(existsSync(join(dir, "d"))).toBe(false);
+      // themes and types take no arguments.
+      expect(run(["themes", "--bogus"])).toBe(1);
+      expect(error).toHaveBeenLastCalledWith("themes takes no arguments");
+      expect(run(["types", "extra"])).toBe(1);
+      expect(error).toHaveBeenLastCalledWith("types takes no arguments");
+      // The supported forms still work.
+      expect(run(["render", manifest, "-o", join(dir, "ok"), "--set", "k=v"])).toBe(0);
+      expect(run(["themes"])).toBe(0);
+      expect(run(["types"])).toBe(0);
+    } finally {
+      log.mockRestore();
+      error.mockRestore();
+    }
+  });
+
   it("renders the extra card types and rejects bad input", () => {
     expect(counter({ title: "downloads", value: 1337, suffix: "/mo" })).toContain("1337/mo");
     expect(counter({ value: "1.2k" })).toContain("1.2k");
