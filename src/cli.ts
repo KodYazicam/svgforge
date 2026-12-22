@@ -265,18 +265,19 @@ interface Common {
   overrides: StyleOverrides;
 }
 
+const COLOR_FLAGS: Array<[keyof StyleOverrides, string]> = [
+  ["bg", "--bg"],
+  ["bg2", "--bg2"],
+  ["fg", "--fg"],
+  ["muted", "--muted"],
+  ["accent", "--accent"],
+  ["accent2", "--accent2"],
+  ["line", "--line-color"],
+];
+
 function parseCommon(argv: string[]): Common {
   const overrides: StyleOverrides = {};
-  const colorFlags: Array<[keyof StyleOverrides, string]> = [
-    ["bg", "--bg"],
-    ["bg2", "--bg2"],
-    ["fg", "--fg"],
-    ["muted", "--muted"],
-    ["accent", "--accent"],
-    ["accent2", "--accent2"],
-    ["line", "--line-color"],
-  ];
-  for (const [key, flag] of colorFlags) {
+  for (const [key, flag] of COLOR_FLAGS) {
     const value = take(argv, flag);
     if (value !== undefined) {
       if (!isValidColor(value)) throw new Error(`invalid ${flag}: ${value} (use #rrggbb)`);
@@ -303,6 +304,25 @@ function parseCommon(argv: string[]): Common {
     opacity: opacity !== undefined ? parseOpacity(opacity, "--opacity") : undefined,
     overrides,
   };
+}
+
+/** Common flags that were parsed but that a command never applies. */
+function unusedCommonFlags(common: Common): string[] {
+  const unused: string[] = [];
+  if (common.theme !== undefined) unused.push("--theme");
+  if (common.width !== undefined) unused.push("--width");
+  if (common.height !== undefined) unused.push("--height");
+  if (common.radius !== undefined) unused.push("--radius");
+  if (common.font !== undefined) unused.push("--font");
+  if (common.flat) unused.push("--flat");
+  if (common.scale !== undefined) unused.push("--scale");
+  if (common.borderWidth !== undefined) unused.push("--border-width");
+  if (common.shadow) unused.push("--shadow");
+  if (common.opacity !== undefined) unused.push("--opacity");
+  for (const [key, flag] of COLOR_FLAGS) {
+    if (common.overrides[key] !== undefined) unused.push(flag);
+  }
+  return unused;
 }
 
 function base(common: Common): BaseCardOptions {
@@ -472,12 +492,12 @@ export function run(argv: string[], options: RunOptions = {}): number {
     console.log(packageVersion());
     return 0;
   }
-  if (cmd === "themes") {
-    console.log(Object.keys(THEMES).join("\n"));
-    return 0;
-  }
-  if (cmd === "types") {
-    console.log(CARD_TYPES.join("\n"));
+  if (cmd === "themes" || cmd === "types") {
+    if (argv.length > 1) {
+      console.error(`${cmd} takes no arguments`);
+      return 1;
+    }
+    console.log((cmd === "themes" ? Object.keys(THEMES) : CARD_TYPES).join("\n"));
     return 0;
   }
 
@@ -1024,6 +1044,10 @@ export function run(argv: string[], options: RunOptions = {}): number {
         ...manifest,
         vars: { ...(manifest.vars ?? {}), ...cliVars },
       };
+      const unused = unusedCommonFlags(common);
+      if (unused.length > 0) {
+        throw new Error(`render does not accept ${unused[0]}; set card styles in the manifest`);
+      }
       assertNoUnknownFlags();
       const dir = resolve(common.out ?? ".");
       mkdirSync(dir, { recursive: true });
@@ -1036,6 +1060,7 @@ export function run(argv: string[], options: RunOptions = {}): number {
       return 0;
     }
     if (cmd === "demo") {
+      if (common.scale !== undefined) throw new Error("demo does not accept --scale");
       assertNoUnknownFlags();
       const dir = resolve(common.out ?? "svgforge-demo");
       mkdirSync(dir, { recursive: true });
